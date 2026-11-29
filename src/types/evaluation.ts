@@ -1,4 +1,10 @@
-export type RecommendationLevel = 'STRONG_HIRE' | 'HIRE' | 'LEAN_HIRE' | 'LEAN_NO_HIRE' | 'NO_HIRE' | 'STRONG_NO_HIRE';
+export type RecommendationLevel =
+  | 'STRONG_HIRE'
+  | 'HIRE'
+  | 'LEAN_HIRE'
+  | 'LEAN_NO_HIRE'
+  | 'NO_HIRE'
+  | 'STRONG_NO_HIRE';
 
 export interface SkillItem {
   name: string;
@@ -96,8 +102,27 @@ export interface FinalDecision {
 }
 
 export interface EvaluationResult {
+  id?: string;
+  evaluated_at?: string;
+  job_description?: string;
+  evaluation_mode?: 'llm' | 'heuristic';
+  follow_up_questions?: string[];
   candidate_profile: CandidateProfile;
   agent_evaluations: AgentEvaluation[];
   debate_rounds: DebateRound[];
   final_decision: FinalDecision;
+}
+
+export type AgentWeights = {
+  'Technical Evaluator': number;
+  'Hiring Manager': number;
+  'HR & Culture Analyst': number;
+  'Skeptic Analyst': number;
+};
+
+export interface WorkspaceSettings {
+  weights: AgentWeights;
+  nvidiaApiKey: string;
+  elevenLabsApiKey: string;
+  backendUrl: string;
 }

@@ -1,8 +1,9 @@
-/**
- * ElevenLabs High-Fidelity Voice Synthesis Service for PromptWars AI Personas
- */
+import { loadWorkspaceSettings } from './settingsStorage';
 
-export const ELEVENLABS_API_KEY = 'sk_cc492edf726f0fd0fdca0858d46db73d0f108f3a7f7c070c';
+/**
+ * ElevenLabs High-Fidelity Voice Synthesis Service for HireMind AI Personas.
+ * Falls back cleanly to Web Speech API when no API key is configured.
+ */
 
 export interface PersonaVoiceConfig {
   voiceId: string;
@@ -13,10 +14,9 @@ export interface PersonaVoiceConfig {
   similarity_boost: number;
 }
 
-// 4 Persona Voices: 2 Female and 2 Male
 export const PERSONA_VOICES: Record<string, PersonaVoiceConfig> = {
   'Technical Evaluator': {
-    voiceId: 'JBFqnCBsd6RMkjVDRZzb', // George (Male)
+    voiceId: 'JBFqnCBsd6RMkjVDRZzb',
     name: 'George',
     gender: 'male',
     style: 'Deep Analytical & Resonant',
@@ -24,7 +24,7 @@ export const PERSONA_VOICES: Record<string, PersonaVoiceConfig> = {
     similarity_boost: 0.80,
   },
   'HR & Culture Analyst': {
-    voiceId: 'EXAVITQu4vr4xnSDxMaL', // Sarah (Female 1)
+    voiceId: 'EXAVITQu4vr4xnSDxMaL',
     name: 'Sarah',
     gender: 'female',
     style: 'Warm, Reassuring & Empathetic',
@@ -32,7 +32,7 @@ export const PERSONA_VOICES: Record<string, PersonaVoiceConfig> = {
     similarity_boost: 0.75,
   },
   'Hiring Manager': {
-    voiceId: 'N2lVS1w4EtoT3dr4eOWO', // Callum (Male)
+    voiceId: 'N2lVS1w4EtoT3dr4eOWO',
     name: 'Callum',
     gender: 'male',
     style: 'Assertive, Executive & Crisp',
@@ -40,7 +40,7 @@ export const PERSONA_VOICES: Record<string, PersonaVoiceConfig> = {
     similarity_boost: 0.75,
   },
   'Skeptic Analyst': {
-    voiceId: 'Xb7hH8MSUJpSbSDYk0k2', // Alice (Female 2)
+    voiceId: 'Xb7hH8MSUJpSbSDYk0k2',
     name: 'Alice',
     gender: 'female',
     style: 'Sharp, Incisive & Probing',
@@ -49,18 +49,38 @@ export const PERSONA_VOICES: Record<string, PersonaVoiceConfig> = {
   },
 };
 
-// In-memory audio cache to prevent redundant API calls
 const audioCache = new Map<string, string>();
+
+export function hasElevenLabsKey(overrideKey?: string): boolean {
+  const key =
+    overrideKey?.trim() ||
+    loadWorkspaceSettings().elevenLabsApiKey ||
+    (import.meta.env.VITE_ELEVENLABS_API_KEY as string | undefined) ||
+    '';
+  return Boolean(key.trim());
+}
 
 /**
  * Synthesizes speech using ElevenLabs API and returns a playable Blob URL.
+ * Throws if no API key is configured so caller can use Web Speech API fallback.
  */
 export async function synthesizeElevenLabsSpeech(
   text: string,
-  agentName: string
+  agentName: string,
+  overrideKey?: string
 ): Promise<string> {
+  const apiKey =
+    overrideKey?.trim() ||
+    loadWorkspaceSettings().elevenLabsApiKey ||
+    (import.meta.env.VITE_ELEVENLABS_API_KEY as string | undefined) ||
+    '';
+
+  if (!apiKey) {
+    throw new Error('ElevenLabs API key not configured; using Web Speech API.');
+  }
+
   const persona = PERSONA_VOICES[agentName] || PERSONA_VOICES['Technical Evaluator'];
-  const cacheKey = `${persona.voiceId}_${text.slice(0, 100)}`;
+  const cacheKey = `${persona.voiceId}_${text.slice(0, 120)}`;
 
   if (audioCache.has(cacheKey)) {
     return audioCache.get(cacheKey)!;
@@ -71,7 +91,7 @@ export async function synthesizeElevenLabsSpeech(
     {
       method: 'POST',
       headers: {
-        'xi-api-key': ELEVENLABS_API_KEY,
+        'xi-api-key': apiKey,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
