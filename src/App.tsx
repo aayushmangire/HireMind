@@ -12,6 +12,7 @@ import {
   saveEvaluationToHistory,
   saveWorkspaceSettings,
 } from "./services/settingsStorage";
+import { TEMP_SAMPLE_CANDIDATES, TempSampleCandidate } from "./data/tempSamples";
 import { EvaluationResult, WorkspaceSettings } from "./types/evaluation";
 import {
   Bot,
@@ -251,6 +252,7 @@ export default function App() {
   const [resumeFileName, setResumeFileName] = useState<string | null>(null);
   const [transcriptFileName, setTranscriptFileName] = useState<string | null>(null);
   const [jobDescFileName, setJobDescFileName] = useState<string | null>(null);
+  const [activeTempSampleId, setActiveTempSampleId] = useState<string | null>(null);
 
   const [validationError, setValidationError] = useState<string | null>(null);
   const [isEvaluating, setIsEvaluating] = useState(false);
@@ -286,8 +288,21 @@ export default function App() {
     setResumeFileName(null);
     setTranscriptFileName(null);
     setJobDescFileName(null);
+    setActiveTempSampleId(null);
     setValidationError(null);
     setEvaluationResult(null);
+  }, []);
+
+  const handleLoadTempSample = useCallback((sample: TempSampleCandidate) => {
+    setCandidateName(sample.name);
+    setJobDescription(sample.jobDescription);
+    setResumeText(sample.resume);
+    setTranscriptText(sample.transcript);
+    setJobDescFileName(`${sample.name.replace(/\s+/g, "_")}_JD.txt`);
+    setResumeFileName(`${sample.name.replace(/\s+/g, "_")}_Resume.txt`);
+    setTranscriptFileName(`${sample.name.replace(/\s+/g, "_")}_Transcript.txt`);
+    setActiveTempSampleId(sample.id);
+    setValidationError(null);
   }, []);
 
   const handleFileUpload = useCallback(
@@ -633,6 +648,43 @@ export default function App() {
                     <span>Clear Inputs</span>
                   </button>
                 )}
+              </div>
+
+              {/* Temporary Test Samples (Easy to remove later) */}
+              <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-amber-950">
+                    Temporary Test Samples (for testing — remove later)
+                  </span>
+                  <span className="text-[11px] text-amber-800/80">
+                    1-click load to compare Strong vs. Borderline vs. Red-Flag candidates
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  {TEMP_SAMPLE_CANDIDATES.map((sample) => {
+                    const isSelected = activeTempSampleId === sample.id;
+                    return (
+                      <button
+                        key={sample.id}
+                        type="button"
+                        onClick={() => handleLoadTempSample(sample)}
+                        className={`p-3 rounded-xl text-left border transition-all cursor-pointer ${
+                          isSelected
+                            ? "bg-white border-black ring-2 ring-black/10 shadow-xs"
+                            : "bg-white/90 border-amber-200 hover:border-black/40"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-bold text-[#111111]">{sample.name}</span>
+                          <span className="text-[10px] font-semibold text-amber-900 bg-amber-100 px-2 py-0.5 rounded-full">
+                            {sample.label}
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-black/55 mt-1">{sample.badge}</div>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               {/* Candidate Name */}

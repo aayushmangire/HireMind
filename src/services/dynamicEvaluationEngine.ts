@@ -263,6 +263,17 @@ function extractTranscriptHighlights(transcriptText: string): TranscriptHighligh
   return highlights;
 }
 
+const NEGATIVE_OR_EVASIVE_LINE =
+  /\b(do not remember|don't remember|not sure|someone else|they handled|no experience|didn't really|did not|didn't|forgot|not my job|never used)\b/i;
+
+function getPositiveTranscriptText(transcriptText: string): string {
+  return transcriptText
+    .split(/(?<=[.!?])\s+|\n+/)
+    .map((s) => s.trim())
+    .filter((s) => s && !s.endsWith('?') && !NEGATIVE_OR_EVASIVE_LINE.test(s))
+    .join(' ');
+}
+
 function extractDynamicProfile(
   resumeText: string,
   transcriptText: string,
@@ -289,6 +300,7 @@ function extractDynamicProfile(
   const emailMatch = resumeText.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
   const phoneMatch = resumeText.match(/(\+?\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}/);
 
+  const positiveTranscript = getPositiveTranscriptText(transcriptText);
   const candidateSkillPool = Array.from(new Set([...KNOWN_SKILL_TAXONOMY, ...extractJdKeywords(jdText)]));
   const foundSkills: SkillItem[] = [];
 
@@ -296,7 +308,7 @@ function extractDynamicProfile(
     try {
       const pattern = new RegExp(`\\b${escapeRegex(skill)}\\b`, 'i');
       const inResume = pattern.test(resumeText);
-      const inTranscript = pattern.test(transcriptText);
+      const inTranscript = pattern.test(positiveTranscript);
 
       if (inResume || inTranscript) {
         const source: 'resume' | 'transcript' | 'both' =
@@ -371,6 +383,7 @@ interface DocumentAnalysis {
   resumeOnlySkills: string[];
   metricMatches: number;
   collaborationSignals: number;
+  evasiveCount: number;
   redFlagSignals: string[];
   techQuote: string;
   hrQuote: string;
@@ -388,7 +401,8 @@ function analyzeDocumentSignals(
   const transcriptWords = transcriptText.trim() ? transcriptText.trim().split(/\s+/).length : 0;
 
   const jdSkills = extractJdKeywords(jdText);
-  const combinedCandidateText = `${resumeText}\n${transcriptText}`;
+  const positiveTranscript = getPositiveTranscriptText(transcriptText);
+  const combinedCandidateText = `${resumeText}\n${positiveTranscript}`;
 
   const matchedJdSkills: string[] = [];
   const missingJdSkills: string[] = [];
@@ -437,7 +451,7 @@ function analyzeDocumentSignals(
     redFlagSignals.push('No quantified impact metrics (%, latency, revenue, scale, or team scope) detected in resume or transcript.');
   }
 
-  const evasiveRegex = /\b(don't remember|not sure|someone else|they handled|no experience|didn't really|forgot|not my job|never used)\b/gi;
+  const evasiveRegex = /\b(do not remember|don't remember|not sure|someone else|they handled|no experience|didn't really|forgot|not my job|never used)\b/gi;
   const evasiveHits = transcriptText.match(evasiveRegex) || [];
   if (evasiveHits.length > 0) {
     redFlagSignals.push(`Detected ${evasiveHits.length} evasive or low-ownership phrase(s) in transcript (${Array.from(new Set(evasiveHits)).slice(0, 3).join(', ')}).`);
@@ -473,6 +487,7 @@ function analyzeDocumentSignals(
     resumeOnlySkills,
     metricMatches,
     collaborationSignals,
+    evasiveCount: evasiveHits.length,
     redFlagSignals,
     techQuote,
     hrQuote,
@@ -498,6 +513,7 @@ function generateIndependentAgentEvaluations(
     analysis.jdCoverageRatio * 32 +
     depthBonus +
     transcriptDepthFactor * 12 -
+    analysis.evasiveCount * 9 -
     (analysis.jdSkills.length > 0 && analysis.matchedJdSkills.length === 0 ? 15 : 0);
   const techScore = clamp(techRaw, 18, 96);
   const techConf = Number(Math.min(0.95, 0.55 + transcriptDepthFactor * 0.35).toFixed(2));
@@ -564,7 +580,8 @@ function generateIndependentAgentEvaluations(
     34 +
     analysis.jdCoverageRatio * 36 +
     Math.min(20, analysis.metricMatches * 4) +
-    transcriptDepthFactor * 10;
+    transcriptDepthFactor * 10 -
+    analysis.evasiveCount * 8;
   const hmScore = clamp(hmRaw, 20, 95);
   const hmConf = Number(Math.min(0.94, 0.55 + (analysis.jdSkills.length > 0 ? 0.15 : 0) + transcriptDepthFactor * 0.22).toFixed(2));
 
