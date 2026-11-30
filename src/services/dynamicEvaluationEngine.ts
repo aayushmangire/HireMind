@@ -25,7 +25,7 @@ const KNOWN_SKILL_TAXONOMY = [
   'Microservices', 'Distributed Systems', 'OpenTelemetry', 'Prometheus', 'Grafana', 'WebAssembly',
   // Product, Design, Data & Business
   'Product Strategy', 'Roadmapping', 'A/B Testing', 'User Research', 'Figma', 'Design Systems',
-  'Accessibility', 'WCAG', 'Data Analysis', 'Machine Learning', 'NLP', 'LLM', 'RAG',
+  'Accessibility', 'WCAG', 'Core Web Vitals', 'Data Analysis', 'Machine Learning', 'NLP', 'LLM', 'RAG',
   'Agile', 'Scrum', 'Stakeholder Management', 'P&L', 'SQL Analytics', 'Tableau', 'Power BI',
   'Security', 'Zero-Trust', 'OAuth', 'SOC 2', 'GDPR', 'Incident Response',
 ];
@@ -33,16 +33,16 @@ const KNOWN_SKILL_TAXONOMY = [
 const STOP_WORDS = new Set([
   'about', 'above', 'after', 'again', 'against', 'all', 'also', 'among', 'and', 'any', 'are', 'because',
   'been', 'before', 'being', 'below', 'between', 'both', 'build', 'building', 'but', 'can', 'candidate',
-  'company', 'could', 'cross', 'data', 'deep', 'demonstrated', 'design', 'develop', 'developing', 'driven',
+  'cloud', 'company', 'core', 'could', 'cross', 'data', 'deep', 'demonstrated', 'design', 'develop', 'developing', 'driven',
   'each', 'engineer', 'engineering', 'ensure', 'equivalent', 'experience', 'experienced', 'fast', 'for',
-  'from', 'full', 'good', 'great', 'have', 'having', 'help', 'high', 'highly', 'hiring', 'including',
+  'from', 'frontend', 'full', 'good', 'great', 'have', 'having', 'help', 'high', 'high-throughput', 'highly', 'hiring', 'including',
   'into', 'job', 'knowledge', 'large', 'lead', 'leading', 'like', 'looking', 'make', 'manage', 'managing',
-  'more', 'most', 'must', 'need', 'needs', 'nice', 'our', 'out', 'over', 'own', 'ownership', 'part',
+  'more', 'most', 'must', 'need', 'needs', 'nice', 'optimization', 'our', 'out', 'over', 'own', 'ownership', 'part',
   'people', 'plus', 'preferred', 'problem', 'problems', 'product', 'production', 'proven', 'quality',
   'requirements', 'responsibilities', 'role', 'scale', 'seeking', 'senior', 'should', 'skills', 'some',
   'staff', 'strong', 'such', 'support', 'system', 'systems', 'team', 'teams', 'technical', 'technologies',
   'technology', 'that', 'the', 'their', 'them', 'then', 'there', 'these', 'they', 'this', 'those',
-  'through', 'time', 'tools', 'understanding', 'using', 'very', 'want', 'well', 'what', 'when', 'where',
+  'through', 'time', 'tools', 'understanding', 'using', 'very', 'want', 'web', 'well', 'what', 'when', 'where',
   'which', 'while', 'who', 'will', 'with', 'work', 'working', 'would', 'year', 'years', 'your',
 ]);
 
@@ -114,9 +114,10 @@ function extractJdKeywords(jdText: string): string[] {
   // Also capture domain keywords that appear prominently in the JD
   const tokenCounts = new Map<string, number>();
   const words = jdText.match(/[A-Za-z][A-Za-z0-9+.#/-]{2,}/g) || [];
-  for (const w of words) {
+  for (const rawWord of words) {
+    const w = rawWord.replace(/[.,;:!?/]+$/, '');
     const lower = w.toLowerCase();
-    if (STOP_WORDS.has(lower) || /^\d+$/.test(w)) continue;
+    if (w.length < 3 || STOP_WORDS.has(lower) || /^\d+$/.test(w)) continue;
     tokenCounts.set(lower, (tokenCounts.get(lower) || 0) + 1);
   }
 
@@ -127,7 +128,10 @@ function extractJdKeywords(jdText: string): string[] {
 
   const combined = new Set<string>([...matchedKnown]);
   for (const tok of topTokens) {
-    if (!Array.from(combined).some((k) => k.toLowerCase() === tok)) {
+    const alreadyCovered = Array.from(combined).some(
+      (k) => k.toLowerCase() === tok || k.toLowerCase().split(/\s+/).includes(tok)
+    );
+    if (!alreadyCovered) {
       combined.add(tok.length <= 4 ? tok.toUpperCase() : tok.charAt(0).toUpperCase() + tok.slice(1));
     }
   }
