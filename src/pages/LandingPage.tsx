@@ -7,7 +7,6 @@ import {
   Scale,
   ShieldCheck,
   Sliders,
-  Sparkles,
   CheckCircle2,
 } from "lucide-react";
 
@@ -194,10 +193,6 @@ export default function LandingPage({
       <section className="max-w-6xl mx-auto px-5 pt-4 pb-16">
         <div className="p-8 md:p-10 rounded-lg bg-secondary text-secondary-foreground flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-xl">
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Dedicated Evaluation Workspace</span>
-            </div>
             <h2 className="text-2xl font-bold tracking-tight">
               Ready to evaluate a candidate dossier?
             </h2>
