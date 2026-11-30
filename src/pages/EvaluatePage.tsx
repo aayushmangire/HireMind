@@ -80,7 +80,7 @@ function DossierInputCard({
           <div className="flex items-center gap-2.5">
             <div
               className={`w-9 h-9 rounded-md flex items-center justify-center flex-shrink-0 ${
-                hasContent ? "bg-primary text-primary-foreground" : "bg-secondary text-foreground"
+                hasContent ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -93,7 +93,7 @@ function DossierInputCard({
                     Required
                   </span>
                 ) : (
-                  <span className="text-[10px] font-medium text-muted-foreground bg-secondary px-1.5 py-0.5 rounded">
+                  <span className="text-[10px] font-medium text-muted-foreground bg-muted px-1.5 py-0.5 rounded">
                     Optional
                   </span>
                 )}
@@ -107,14 +107,14 @@ function DossierInputCard({
               type="button"
               onClick={onClear}
               aria-label={`Clear ${label}`}
-              className="p-1.5 rounded-md hover:bg-secondary text-muted-foreground hover:text-foreground cursor-pointer"
+              className="p-1.5 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           )}
         </div>
 
-        <div className="inline-flex items-center p-0.5 bg-secondary rounded-md border border-border text-[11px] font-medium mb-3">
+        <div className="inline-flex items-center p-0.5 bg-muted rounded-md border border-border text-[11px] font-medium mb-3">
           <button
             type="button"
             onClick={() => setInputMode("upload")}
@@ -162,7 +162,7 @@ function DossierInputCard({
           className={`flex-1 flex flex-col justify-between p-4 rounded-md border border-dashed transition-colors cursor-pointer ${
             hasContent
               ? "border-primary/40 bg-accent/40"
-              : "border-border bg-secondary/40 hover:border-primary/50 hover:bg-secondary/70"
+              : "border-border bg-muted/40 hover:border-primary/50 hover:bg-muted/70"
           }`}
         >
           <input
@@ -184,7 +184,7 @@ function DossierInputCard({
                 <span className="text-xs font-semibold text-foreground truncate">
                   {fileName || "Pasted Text"}
                 </span>
-                <span className="text-[11px] font-semibold text-primary whitespace-nowrap">
+                <span className="text-[11px] font-semibold text-accent-foreground whitespace-nowrap">
                   {wordCount} words
                 </span>
               </div>
@@ -215,7 +215,7 @@ function DossierInputCard({
           />
           <div className="mt-1.5 flex items-center justify-between text-[11px] text-muted-foreground">
             <span>{hasContent ? `${wordCount} words ready` : "Paste plain text"}</span>
-            {hasContent && <span className="text-primary font-medium">Loaded</span>}
+            {hasContent && <span className="text-accent-foreground font-semibold">Loaded</span>}
           </div>
         </div>
       )}
@@ -355,7 +355,7 @@ export default function EvaluatePage({
           <button
             type="button"
             onClick={() => onOpenResult(history[0])}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-accent-foreground hover:underline cursor-pointer"
           >
             <span>View Latest Evaluated Results</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -406,7 +406,7 @@ export default function EvaluatePage({
             />
           </div>
 
-          <div className="flex items-center justify-between p-3 rounded-md bg-secondary border border-border text-xs">
+          <div className="flex items-center justify-between p-3 rounded-md bg-muted border border-border text-xs">
             <span className="text-muted-foreground">
               Active mode:{" "}
               <strong className="text-foreground font-semibold">
@@ -418,7 +418,7 @@ export default function EvaluatePage({
             <button
               type="button"
               onClick={onOpenSettings}
-              className="font-medium text-primary hover:underline cursor-pointer"
+              className="font-medium text-accent-foreground hover:underline cursor-pointer"
             >
               Configure
             </button>
@@ -512,7 +512,7 @@ export default function EvaluatePage({
         <div className="pt-4 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="text-xs flex items-center gap-2">
             {resumeText.trim() && transcriptText.trim() ? (
-              <span className="inline-flex items-center gap-1.5 text-primary font-medium">
+              <span className="inline-flex items-center gap-1.5 text-accent-foreground font-semibold">
                 <CheckCircle2 className="w-4 h-4" />
                 Dossier ready for {candidateName.trim() || "Candidate"}
               </span>
@@ -527,7 +527,7 @@ export default function EvaluatePage({
             type="button"
             onClick={handleSubmit}
             disabled={isEvaluating}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-xs cursor-pointer"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:brightness-95 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-xs cursor-pointer"
           >
             {isEvaluating ? (
               <>
@@ -544,15 +544,15 @@ export default function EvaluatePage({
         </div>
 
         {isEvaluating && (
-          <div className="p-4 rounded-lg bg-accent border border-blue-200 space-y-2.5">
+          <div className="p-4 rounded-lg bg-accent border border-emerald-200 space-y-2.5">
             <div className="flex items-center justify-between text-xs">
               <span className="font-medium flex items-center gap-2 text-accent-foreground">
-                <Loader2 className="w-4 h-4 animate-spin text-primary" />
+                <Loader2 className="w-4 h-4 animate-spin text-accent-foreground" />
                 {evaluationStage}
               </span>
               <span className="font-semibold text-accent-foreground">{evaluationProgress}%</span>
             </div>
-            <div className="w-full bg-white rounded-full h-2 overflow-hidden border border-blue-200/70">
+            <div className="w-full bg-white rounded-full h-2 overflow-hidden border border-emerald-200">
               <div
                 className="bg-primary h-full rounded-full transition-all duration-300"
                 style={{ width: `${evaluationProgress}%` }}
@@ -578,7 +578,7 @@ export default function EvaluatePage({
                 <button
                   type="button"
                   onClick={onOpenCompare}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:bg-blue-600 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:brightness-95 cursor-pointer"
                 >
                   <GitCompare className="w-3.5 h-3.5" />
                   <span>Compare All</span>
@@ -599,7 +599,7 @@ export default function EvaluatePage({
             {history.map((item) => (
               <div
                 key={item.id || item.candidate_profile.name}
-                className="p-3.5 rounded-md bg-secondary/50 border border-border flex items-center justify-between gap-3"
+                className="p-3.5 rounded-md bg-muted/50 border border-border flex items-center justify-between gap-3"
               >
                 <div className="min-w-0">
                   <div className="text-xs font-semibold text-foreground truncate">

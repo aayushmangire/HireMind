@@ -160,14 +160,14 @@ export default function App() {
             onClick={() => navigate("/")}
             className="flex items-center gap-2.5 font-bold text-base tracking-tight text-foreground cursor-pointer"
           >
-            <span className="w-7 h-7 rounded-lg bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold">
+            <span className="w-7 h-7 rounded-md bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold">
               HM
             </span>
             <span>HireMind</span>
           </button>
 
           {/* Page Switcher Nav */}
-          <nav aria-label="Primary navigation" className="flex items-center gap-1 p-1 rounded-lg bg-secondary border border-border">
+          <nav aria-label="Primary navigation" className="flex items-center gap-1 p-1 rounded-lg bg-muted border border-border">
             {navItems
               .filter((item) => item.show)
               .map((item) => {
@@ -177,9 +177,9 @@ export default function App() {
                     key={item.path}
                     type="button"
                     onClick={() => navigate(item.path)}
-                    className={`px-3.5 py-1.5 rounded-md text-xs font-medium transition-all cursor-pointer ${
+                    className={`px-3.5 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer ${
                       isActive
-                        ? "bg-primary text-primary-foreground shadow-2xs"
+                        ? "bg-secondary text-secondary-foreground shadow-2xs"
                         : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
@@ -194,7 +194,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setIsCompareOpen(true)}
-                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-secondary text-xs font-medium text-foreground cursor-pointer"
+                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-border bg-card hover:bg-muted text-xs font-medium text-foreground cursor-pointer"
               >
                 <GitCompare className="w-3.5 h-3.5" />
                 <span>Compare ({history.length})</span>
@@ -204,7 +204,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setIsSettingsOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-secondary text-xs font-medium text-foreground cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-border bg-card hover:bg-muted text-xs font-medium text-foreground cursor-pointer"
               aria-label="Open panel settings"
             >
               <Sliders className="w-3.5 h-3.5" />
@@ -215,7 +215,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => navigate("/evaluate")}
-                className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-primary text-primary-foreground hover:bg-blue-600 text-xs font-medium cursor-pointer transition-colors"
+                className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-primary text-primary-foreground hover:brightness-95 text-xs font-semibold cursor-pointer transition-all"
               >
                 <span>New Evaluation</span>
                 <ArrowRight className="w-3.5 h-3.5" />

@@ -82,7 +82,7 @@ export default function LandingPage({
             <button
               type="button"
               onClick={onNavigateEvaluate}
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-blue-600 transition-colors shadow-xs cursor-pointer"
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:brightness-95 transition-all shadow-xs cursor-pointer"
             >
               <span>Start Candidate Evaluation</span>
               <ArrowRight className="w-4 h-4" />
@@ -92,7 +92,7 @@ export default function LandingPage({
               <button
                 type="button"
                 onClick={onNavigateResults}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-accent border border-blue-200 text-sm font-medium text-accent-foreground hover:bg-sky-100 cursor-pointer transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-accent border border-emerald-200 text-sm font-medium text-accent-foreground hover:brightness-95 cursor-pointer transition-all"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>View Latest Results</span>
@@ -102,7 +102,7 @@ export default function LandingPage({
             <button
               type="button"
               onClick={onOpenSettings}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-card border border-border text-sm font-medium text-foreground hover:bg-secondary cursor-pointer transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-card border border-border text-sm font-medium text-foreground hover:bg-muted cursor-pointer transition-colors"
             >
               <Sliders className="w-4 h-4" />
               <span>Configure Weights & AI</span>
@@ -130,8 +130,10 @@ export default function LandingPage({
             },
           ].map((item) => (
             <div key={item.step} className="p-5 rounded-lg bg-card border border-border">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">{item.step}</span>
-              <h2 className="text-sm font-semibold text-foreground mt-1">{item.title}</h2>
+              <span className="inline-block px-2 py-0.5 rounded bg-secondary text-secondary-foreground text-[10px] font-semibold uppercase tracking-wider">
+                {item.step}
+              </span>
+              <h2 className="text-sm font-semibold text-foreground mt-2">{item.title}</h2>
               <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">{item.text}</p>
             </div>
           ))}
@@ -152,7 +154,7 @@ export default function LandingPage({
           <button
             type="button"
             onClick={onOpenSettings}
-            className="text-xs font-medium text-primary hover:underline underline-offset-4 cursor-pointer self-start sm:self-auto"
+            className="text-xs font-semibold text-foreground hover:underline underline-offset-4 cursor-pointer self-start sm:self-auto"
           >
             Adjust panel weights →
           </button>
@@ -165,14 +167,14 @@ export default function LandingPage({
             return (
               <div
                 key={agent.name}
-                className="p-5 rounded-lg bg-card border border-border hover:border-primary/40 transition-colors flex flex-col justify-between gap-4"
+                className="p-5 rounded-lg bg-card border border-border hover:border-ring transition-colors flex flex-col justify-between gap-4"
               >
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <div className={`w-10 h-10 rounded-lg border flex items-center justify-center ${agent.accent}`}>
+                    <div className={`w-10 h-10 rounded-md border flex items-center justify-center ${agent.accent}`}>
                       <Icon className="w-5 h-5" />
                     </div>
-                    <span className="px-2.5 py-1 rounded-md bg-secondary text-[11px] font-semibold text-foreground">
+                    <span className="px-2.5 py-1 rounded-md bg-muted text-[11px] font-semibold text-foreground">
                       {pct}% weight
                     </span>
                   </div>
@@ -190,23 +192,23 @@ export default function LandingPage({
 
       {/* Bottom CTA Banner */}
       <section className="max-w-6xl mx-auto px-5 pt-4 pb-16">
-        <div className="p-8 md:p-10 rounded-lg bg-card border border-border flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="p-8 md:p-10 rounded-lg bg-secondary text-secondary-foreground flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-xl">
             <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Dedicated Evaluation Workspace</span>
             </div>
-            <h2 className="text-2xl font-bold tracking-tight text-foreground">
+            <h2 className="text-2xl font-bold tracking-tight">
               Ready to evaluate a candidate dossier?
             </h2>
-            <p className="text-xs md:text-sm text-muted-foreground">
+            <p className="text-xs md:text-sm text-secondary-foreground/75">
               Head to the evaluation workspace to upload documents or paste text, then review full hiring guidance on the results page.
             </p>
           </div>
           <button
             type="button"
             onClick={onNavigateEvaluate}
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-blue-600 transition-colors cursor-pointer flex-shrink-0"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:brightness-95 transition-all cursor-pointer flex-shrink-0"
           >
             <span>Open Evaluation Workspace</span>
             <ArrowRight className="w-4 h-4" />

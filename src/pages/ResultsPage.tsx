@@ -22,7 +22,7 @@ export default function ResultsPage({
   if (!result) {
     return (
       <div className="max-w-3xl mx-auto px-5 py-20 text-center space-y-5">
-        <div className="w-12 h-12 rounded-lg bg-secondary border border-border flex items-center justify-center mx-auto">
+        <div className="w-12 h-12 rounded-lg bg-muted border border-border flex items-center justify-center mx-auto">
           <FileSearch className="w-6 h-6 text-muted-foreground" />
         </div>
         <h1 className="text-2xl font-bold text-foreground">No Evaluation Selected</h1>
@@ -32,7 +32,7 @@ export default function ResultsPage({
         <button
           type="button"
           onClick={onNewEvaluation}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-blue-600 cursor-pointer transition-colors"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:brightness-95 cursor-pointer transition-all"
         >
           <Plus className="w-4 h-4" />
           <span>Go to Evaluation Workspace</span>
@@ -48,7 +48,7 @@ export default function ResultsPage({
         <button
           type="button"
           onClick={onNewEvaluation}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-card border border-border text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-secondary cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-card border border-border text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Evaluation Workspace</span>
@@ -64,10 +64,10 @@ export default function ResultsPage({
                     key={item.id || item.candidate_profile.name}
                     type="button"
                     onClick={() => onSelectResult(item)}
-                    className={`px-3 py-1.5 rounded-md text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap ${
+                    className={`px-3 py-1.5 rounded-md text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
                       isActive
-                        ? "bg-primary text-primary-foreground border-primary"
-                        : "bg-card text-muted-foreground border-border hover:text-foreground hover:bg-secondary"
+                        ? "bg-secondary text-secondary-foreground border-secondary"
+                        : "bg-card text-muted-foreground border-border hover:text-foreground hover:bg-muted"
                     }`}
                   >
                     {item.candidate_profile.name} ({item.final_decision.overall_score})
@@ -81,7 +81,7 @@ export default function ResultsPage({
             <button
               type="button"
               onClick={onOpenCompare}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-border bg-card hover:bg-secondary text-xs font-medium text-foreground cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-border bg-card hover:bg-muted text-xs font-medium text-foreground cursor-pointer"
             >
               <GitCompare className="w-3.5 h-3.5" />
               <span>Compare</span>
@@ -93,7 +93,7 @@ export default function ResultsPage({
       <Suspense
         fallback={
           <div className="p-12 rounded-lg bg-card border border-border flex items-center justify-center gap-3 text-sm font-medium text-foreground">
-            <Loader2 className="w-5 h-5 animate-spin text-primary" />
+            <Loader2 className="w-5 h-5 animate-spin text-accent-foreground" />
             <span>Loading Evaluation Report...</span>
           </div>
         }

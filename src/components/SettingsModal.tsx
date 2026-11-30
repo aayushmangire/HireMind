@@ -84,7 +84,7 @@ export default function SettingsModal({
             type="button"
             onClick={onClose}
             aria-label="Close settings"
-            className="p-1.5 rounded-md hover:bg-secondary text-muted-foreground hover:text-foreground cursor-pointer"
+            className="p-1.5 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -103,7 +103,7 @@ export default function SettingsModal({
               <button
                 type="button"
                 onClick={() => setWeights({ ...DEFAULT_AGENT_WEIGHTS })}
-                className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground px-2.5 py-1.5 rounded-md border border-border hover:bg-secondary cursor-pointer"
+                className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground px-2.5 py-1.5 rounded-md border border-border hover:bg-muted cursor-pointer"
               >
                 <RotateCcw className="w-3 h-3" />
                 Reset
@@ -115,13 +115,13 @@ export default function SettingsModal({
                 const pct = Math.round((weights[item.key] || 0) * 100);
                 const normPct = Math.round((normalized[item.key] || 0) * 100);
                 return (
-                  <div key={item.key} className="p-3.5 rounded-md bg-secondary/60 border border-border space-y-2">
+                  <div key={item.key} className="p-3.5 rounded-md bg-muted/60 border border-border space-y-2">
                     <div className="flex items-center justify-between text-xs">
                       <div>
                         <span className="font-semibold text-foreground">{item.label}</span>
                         <span className="text-muted-foreground ml-2">{item.hint}</span>
                       </div>
-                      <span className="font-semibold text-primary">
+                      <span className="font-semibold text-accent-foreground">
                         {normPct}%
                       </span>
                     </div>
@@ -145,12 +145,12 @@ export default function SettingsModal({
             <div>
               <h3 className="text-sm font-semibold text-foreground">Optional External LLM & Voice Overrides</h3>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Stored in browser <code className="text-[11px] bg-secondary px-1 rounded">sessionStorage</code> only for this tab session.
+                Stored in browser <code className="text-[11px] bg-muted px-1 rounded">sessionStorage</code> only for this tab session.
               </p>
             </div>
 
-            <div className="p-3 rounded-md bg-accent border border-blue-200 flex items-start gap-2.5 text-xs text-accent-foreground">
-              <ShieldAlert className="w-4 h-4 flex-shrink-0 mt-0.5 text-primary" />
+            <div className="p-3 rounded-md bg-accent border border-emerald-200 flex items-start gap-2.5 text-xs text-accent-foreground">
+              <ShieldAlert className="w-4 h-4 flex-shrink-0 mt-0.5 text-accent-foreground" />
               <span>
                 Leave these blank to use the deployed Gemini backend and browser Web Speech API voice briefing. Keys entered here are never committed to source.
               </span>
@@ -210,13 +210,13 @@ export default function SettingsModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-md border border-border text-xs font-medium text-muted-foreground hover:bg-secondary cursor-pointer"
+              className="px-4 py-2 rounded-md border border-border text-xs font-medium text-muted-foreground hover:bg-muted cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-2 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:bg-blue-600 cursor-pointer"
+              className="px-4 py-2 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:brightness-95 cursor-pointer"
             >
               Save Settings
             </button>

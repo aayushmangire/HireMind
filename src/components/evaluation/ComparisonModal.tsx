@@ -15,7 +15,7 @@ function getBadgeClasses(rec: string): string {
     case 'HIRE':
       return 'bg-primary text-primary-foreground';
     case 'LEAN_HIRE':
-      return 'bg-accent text-accent-foreground border border-blue-200';
+      return 'bg-accent text-accent-foreground border border-emerald-200';
     case 'LEAN_NO_HIRE':
       return 'bg-amber-500 text-white';
     default:
@@ -59,7 +59,7 @@ export default function ComparisonModal({
             type="button"
             onClick={onClose}
             aria-label="Close comparison"
-            className="p-1.5 rounded-md hover:bg-secondary text-muted-foreground hover:text-foreground cursor-pointer"
+            className="p-1.5 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -73,7 +73,7 @@ export default function ComparisonModal({
               return (
                 <div
                   key={item.id || idx}
-                  className="p-5 rounded-lg border border-border bg-secondary/40 flex flex-col justify-between gap-4"
+                  className="p-5 rounded-lg border border-border bg-muted/40 flex flex-col justify-between gap-4"
                 >
                   <div className="space-y-3">
                     <div className="flex items-start justify-between gap-2">
@@ -131,7 +131,7 @@ export default function ComparisonModal({
                       onSelectCandidate(item);
                       onClose();
                     }}
-                    className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:bg-blue-600 cursor-pointer transition-colors"
+                    className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:brightness-95 cursor-pointer transition-colors"
                   >
                     <span>Open Full Dossier</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />

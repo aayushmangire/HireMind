@@ -122,7 +122,7 @@ const AGENT_CONFIGS: Record<
     icon: Cpu,
     color: 'text-blue-600',
     bg: 'bg-accent',
-    border: 'border-blue-200',
+    border: 'border-emerald-200',
     voicePitch: 0.9,
     voiceRate: 1.0,
   },
@@ -177,7 +177,7 @@ function formatRecommendation(rec?: RecommendationLevel | string) {
     case 'HIRE':
       return { label: 'Hire', color: 'bg-primary text-primary-foreground' };
     case 'LEAN_HIRE':
-      return { label: 'Lean Hire', color: 'bg-accent text-accent-foreground border border-blue-200' };
+      return { label: 'Lean Hire', color: 'bg-accent text-accent-foreground border border-emerald-200' };
     case 'LEAN_NO_HIRE':
       return { label: 'Lean No Hire', color: 'bg-amber-500 text-white' };
     case 'NO_HIRE':
@@ -185,7 +185,7 @@ function formatRecommendation(rec?: RecommendationLevel | string) {
     case 'STRONG_NO_HIRE':
       return { label: 'Strong No Hire', color: 'bg-red-700 text-white' };
     default:
-      return { label: String(rec || 'Pending').replace(/_/g, ' '), color: 'bg-secondary text-foreground' };
+      return { label: String(rec || 'Pending').replace(/_/g, ' '), color: 'bg-muted text-foreground' };
   }
 }
 
@@ -391,7 +391,7 @@ export default function EvaluationDashboard({
           </div>
 
           <div className="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end gap-4">
-            <div className="flex items-center gap-5 px-5 py-3 rounded-lg bg-secondary border border-border">
+            <div className="flex items-center gap-5 px-5 py-3 rounded-lg bg-muted border border-border">
               <div>
                 <div className="text-[11px] font-medium text-muted-foreground">Weighted Score</div>
                 <div className="text-2xl font-bold text-foreground">
@@ -402,7 +402,7 @@ export default function EvaluationDashboard({
               <div className="h-8 w-px bg-border" />
               <div>
                 <div className="text-[11px] font-medium text-muted-foreground">Confidence</div>
-                <div className="text-2xl font-bold text-primary">{overallConf}%</div>
+                <div className="text-2xl font-bold text-accent-foreground">{overallConf}%</div>
               </div>
               <div className="h-8 w-px bg-border" />
               <div>
@@ -414,7 +414,7 @@ export default function EvaluationDashboard({
             </div>
 
             <div className="flex flex-wrap items-center gap-2 no-print">
-              <div className="inline-flex items-center p-1 bg-secondary rounded-md border border-border text-xs font-medium">
+              <div className="inline-flex items-center p-1 bg-muted rounded-md border border-border text-xs font-medium">
                 <button
                   type="button"
                   onClick={() => setViewMode('tabbed')}
@@ -440,7 +440,7 @@ export default function EvaluationDashboard({
               <button
                 type="button"
                 onClick={() => downloadEvaluationMarkdown(result)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-border bg-card hover:bg-secondary text-xs font-medium text-foreground cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-border bg-card hover:bg-muted text-xs font-medium text-foreground cursor-pointer"
                 title="Download Markdown Report"
               >
                 <Download className="w-3.5 h-3.5" />
@@ -450,7 +450,7 @@ export default function EvaluationDashboard({
               <button
                 type="button"
                 onClick={() => downloadEvaluationJson(result)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-border bg-card hover:bg-secondary text-xs font-medium text-foreground cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-border bg-card hover:bg-muted text-xs font-medium text-foreground cursor-pointer"
                 title="Download JSON Data"
               >
                 <Download className="w-3.5 h-3.5" />
@@ -460,7 +460,7 @@ export default function EvaluationDashboard({
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-border bg-card hover:bg-secondary text-xs font-medium text-foreground cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-border bg-card hover:bg-muted text-xs font-medium text-foreground cursor-pointer"
                 title="Print or Save PDF"
               >
                 <Printer className="w-3.5 h-3.5" />
@@ -470,7 +470,7 @@ export default function EvaluationDashboard({
               <button
                 type="button"
                 onClick={onReset}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-primary text-primary-foreground hover:bg-blue-600 text-xs font-medium cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-primary text-primary-foreground hover:brightness-95 text-xs font-medium cursor-pointer transition-colors"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>New Evaluation</span>
@@ -485,7 +485,7 @@ export default function EvaluationDashboard({
         <div
           role="tablist"
           aria-label="Evaluation report sections"
-          className="grid grid-cols-2 md:grid-cols-4 gap-1.5 p-1 rounded-lg bg-secondary border border-border no-print"
+          className="grid grid-cols-2 md:grid-cols-4 gap-1.5 p-1 rounded-lg bg-muted border border-border no-print"
         >
           {tabs.map((tab) => {
             const Icon = tab.icon;
@@ -499,7 +499,7 @@ export default function EvaluationDashboard({
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center justify-center gap-2 py-2 px-3 rounded-md text-xs font-medium transition-all cursor-pointer ${
                   isActive
-                    ? 'bg-card text-primary shadow-2xs border border-border'
+                    ? 'bg-card text-accent-foreground shadow-2xs border border-border'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
@@ -518,7 +518,7 @@ export default function EvaluationDashboard({
         <section className="space-y-6">
           {viewMode === 'all' && (
             <div className="flex items-center gap-2 pb-2 border-b border-border">
-              <FileText className="w-5 h-5 text-primary" />
+              <FileText className="w-5 h-5 text-accent-foreground" />
               <h3 className="text-lg font-semibold">1. Candidate Dossier & Extracted Evidence</h3>
             </div>
           )}
@@ -559,8 +559,8 @@ export default function EvaluationDashboard({
                           skill.source === 'both'
                             ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                             : skill.source === 'transcript'
-                            ? 'bg-accent text-accent-foreground border-blue-200'
-                            : 'bg-secondary text-secondary-foreground border-border'
+                            ? 'bg-accent text-accent-foreground border-emerald-200'
+                            : 'bg-muted text-foreground border-border'
                         }`}
                       >
                         {skill.name}
@@ -609,7 +609,7 @@ export default function EvaluationDashboard({
                 {result.candidate_profile.experience.length > 0 ? (
                   <div className="space-y-3">
                     {result.candidate_profile.experience.map((exp, idx) => (
-                      <div key={idx} className="p-4 rounded-md bg-secondary/50 border border-border">
+                      <div key={idx} className="p-4 rounded-md bg-muted/50 border border-border">
                         <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
                           <span className="font-semibold text-sm text-foreground">{exp.role}</span>
                           {exp.duration && (
@@ -644,7 +644,7 @@ export default function EvaluationDashboard({
                 {result.candidate_profile.claims.length > 0 ? (
                   <div className="space-y-3">
                     {result.candidate_profile.claims.map((claim, idx) => (
-                      <div key={idx} className="p-4 rounded-md bg-secondary/40 border border-border">
+                      <div key={idx} className="p-4 rounded-md bg-muted/40 border border-border">
                         <div className="flex items-center justify-between gap-2 mb-1">
                           <span className="text-xs font-semibold text-foreground">{claim.claim}</span>
                           <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded bg-card border border-border text-muted-foreground">
@@ -663,7 +663,7 @@ export default function EvaluationDashboard({
                   <div className="pt-3 border-t border-border space-y-2.5">
                     <h5 className="text-xs font-semibold text-muted-foreground">Transcript Highlights</h5>
                     {result.candidate_profile.transcript_highlights.map((item, idx) => (
-                      <div key={idx} className="p-3.5 rounded-md bg-secondary/40 border border-border text-xs">
+                      <div key={idx} className="p-3.5 rounded-md bg-muted/40 border border-border text-xs">
                         <div className="font-semibold text-foreground mb-1">{item.question}</div>
                         <p className="text-muted-foreground">{item.answer_summary}</p>
                       </div>
@@ -679,7 +679,7 @@ export default function EvaluationDashboard({
               <button
                 type="button"
                 onClick={() => setActiveTab('agents')}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:bg-blue-600 cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:brightness-95 cursor-pointer"
               >
                 <span>Next: 4-Agent Panel</span>
                 <ChevronRight className="w-4 h-4" />
@@ -696,7 +696,7 @@ export default function EvaluationDashboard({
         <section className="space-y-6">
           {viewMode === 'all' && (
             <div className="flex items-center gap-2 pb-2 border-b border-border">
-              <UserCheck className="w-5 h-5 text-primary" />
+              <UserCheck className="w-5 h-5 text-accent-foreground" />
               <h3 className="text-lg font-semibold">2. 4 Independent Persona Evaluations</h3>
             </div>
           )}
@@ -773,7 +773,7 @@ export default function EvaluationDashboard({
                     </div>
                     <div>
                       <span className="text-[11px] text-muted-foreground block">Confidence</span>
-                      <span className="text-2xl font-bold text-primary">{confPct}%</span>
+                      <span className="text-2xl font-bold text-accent-foreground">{confPct}%</span>
                     </div>
                   </div>
                 </div>
@@ -782,7 +782,7 @@ export default function EvaluationDashboard({
                   <h5 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
                     Evaluator Rationale
                   </h5>
-                  <p className="text-xs md:text-sm text-foreground/90 leading-relaxed bg-secondary/50 p-4 rounded-md border border-border">
+                  <p className="text-xs md:text-sm text-foreground/90 leading-relaxed bg-muted/50 p-4 rounded-md border border-border">
                     {selectedAgent.reasoning}
                   </p>
                 </div>
@@ -823,7 +823,7 @@ export default function EvaluationDashboard({
                   </h5>
                   <div className="space-y-2.5">
                     {(selectedAgent.evidence || []).map((ev: any, i: number) => (
-                      <div key={i} className="p-4 rounded-md bg-secondary/40 border border-border">
+                      <div key={i} className="p-4 rounded-md bg-muted/40 border border-border">
                         <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-1">
                           Source: {ev.source}
                         </div>
@@ -844,7 +844,7 @@ export default function EvaluationDashboard({
               <button
                 type="button"
                 onClick={() => setActiveTab('profile')}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md border border-border text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-secondary cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md border border-border text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Candidate Dossier</span>
@@ -852,7 +852,7 @@ export default function EvaluationDashboard({
               <button
                 type="button"
                 onClick={() => setActiveTab('debate')}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:bg-blue-600 cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:brightness-95 cursor-pointer"
               >
                 <span>Next: Decision Guide & Voice</span>
                 <ChevronRight className="w-4 h-4" />
@@ -889,7 +889,7 @@ export default function EvaluationDashboard({
           <section className="space-y-6">
             {viewMode === 'all' && (
               <div className="flex items-center gap-2 pb-2 border-b border-border">
-                <Compass className="w-5 h-5 text-primary" />
+                <Compass className="w-5 h-5 text-accent-foreground" />
                 <h3 className="text-lg font-semibold">3. Hiring Decision Guide & Audio Briefing</h3>
               </div>
             )}
@@ -897,7 +897,7 @@ export default function EvaluationDashboard({
             <div className="p-6 md:p-8 rounded-lg bg-card border border-border shadow-xs space-y-6">
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-border">
                 <div className="space-y-1.5 max-w-2xl">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-accent-foreground">
                     Panel Counsel for Your Hiring Choice
                   </span>
                   <h4 className="text-lg md:text-xl font-bold text-foreground">
@@ -908,7 +908,7 @@ export default function EvaluationDashboard({
                   </p>
                 </div>
 
-                <div className="p-4 rounded-md bg-secondary border border-border min-w-[220px]">
+                <div className="p-4 rounded-md bg-muted border border-border min-w-[220px]">
                   <div className="text-[11px] font-medium text-muted-foreground mb-1">
                     {HIRING_LENSES[hiringLens].label} Verdict
                   </div>
@@ -945,7 +945,7 @@ export default function EvaluationDashboard({
                         className={`px-3.5 py-2 rounded-md text-xs font-medium border text-left transition-all cursor-pointer ${
                           active
                             ? 'bg-primary text-primary-foreground border-primary shadow-2xs'
-                            : 'bg-secondary/60 text-foreground border-border hover:border-primary/40'
+                            : 'bg-muted/60 text-foreground border-border hover:border-primary/40'
                         }`}
                       >
                         {HIRING_LENSES[key].label}
@@ -991,24 +991,24 @@ export default function EvaluationDashboard({
 
               {guidance && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="p-5 rounded-md bg-secondary/50 border border-border space-y-2.5">
+                  <div className="p-5 rounded-md bg-muted/50 border border-border space-y-2.5">
                     <h5 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                      <ClipboardCheck className="w-4 h-4 text-primary" />
+                      <ClipboardCheck className="w-4 h-4 text-accent-foreground" />
                       Verify Before Extending an Offer
                     </h5>
                     <ul className="space-y-2">
                       {guidance.conditions_before_offer.map((item, idx) => (
                         <li key={idx} className="text-xs text-foreground/85 flex items-start gap-2">
-                          <span className="font-semibold text-primary">{idx + 1}.</span>
+                          <span className="font-semibold text-accent-foreground">{idx + 1}.</span>
                           <span>{item}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
 
-                  <div className="p-5 rounded-md bg-secondary/50 border border-border space-y-2.5">
+                  <div className="p-5 rounded-md bg-muted/50 border border-border space-y-2.5">
                     <h5 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                      <CalendarClock className="w-4 h-4 text-primary" />
+                      <CalendarClock className="w-4 h-4 text-accent-foreground" />
                       If You Hire Them: First 90 Days Plan
                     </h5>
                     <ul className="space-y-2">
@@ -1025,7 +1025,7 @@ export default function EvaluationDashboard({
             </div>
 
             {/* Voice Advisor Briefing Controller */}
-            <div className="p-5 rounded-lg bg-accent border border-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
+            <div className="p-5 rounded-lg bg-secondary text-white border border-secondary flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
               <div className="flex items-center gap-3.5">
                 <div className="w-10 h-10 rounded-md bg-primary text-primary-foreground flex items-center justify-center">
                   {isLoadingAudio ? (
@@ -1037,13 +1037,13 @@ export default function EvaluationDashboard({
                   )}
                 </div>
                 <div>
-                  <div className="text-sm font-semibold text-foreground flex items-center gap-2">
+                  <div className="text-sm font-semibold text-white flex items-center gap-2">
                     <span>Audio Decision Briefing</span>
-                    <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-card border border-blue-200 text-accent-foreground">
+                    <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-white/10 text-white/90">
                       {elevenLabsEnabled ? 'ElevenLabs + Web Speech' : 'Web Speech API'}
                     </span>
                   </div>
-                  <p className="text-xs text-accent-foreground/85">
+                  <p className="text-xs text-white/75">
                     {currentMessageIndex !== null
                       ? `Briefing ${currentMessageIndex + 1} of ${allDebateMessages.length}: ${allDebateMessages[currentMessageIndex]?.agent_name}`
                       : 'Hear each evaluator advise you directly on hiring, risks, pre-offer checks, and onboarding.'}
@@ -1070,7 +1070,7 @@ export default function EvaluationDashboard({
                 <button
                   type="button"
                   onClick={toggleVoicePlayback}
-                  className="inline-flex items-center gap-2 px-4 py-1.5 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:bg-blue-600 cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-1.5 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:brightness-95 cursor-pointer"
                 >
                   {isPlayingVoice ? (
                     <>
@@ -1090,7 +1090,7 @@ export default function EvaluationDashboard({
                     type="button"
                     onClick={stopVoice}
                     aria-label="Mute playback"
-                    className="p-2 rounded-md bg-card border border-border hover:bg-secondary text-foreground cursor-pointer"
+                    className="p-2 rounded-md bg-card border border-border hover:bg-muted text-foreground cursor-pointer"
                   >
                     <VolumeX className="w-4 h-4" />
                   </button>
@@ -1177,7 +1177,7 @@ export default function EvaluationDashboard({
                                   <button
                                     type="button"
                                     onClick={() => playDebateMessage(flatIndex)}
-                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-border hover:bg-secondary text-[11px] font-medium text-foreground cursor-pointer no-print"
+                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-border hover:bg-muted text-[11px] font-medium text-foreground cursor-pointer no-print"
                                     aria-label={`Listen to ${msg.agent_name}`}
                                   >
                                     <Play className="w-3 h-3" />
@@ -1192,7 +1192,7 @@ export default function EvaluationDashboard({
                             </div>
 
                             {msg.quote_cited && (
-                              <blockquote className="text-[11px] font-mono text-muted-foreground bg-secondary/50 border-l-2 border-primary pl-3 py-1.5 rounded-r">
+                              <blockquote className="text-[11px] font-mono text-muted-foreground bg-muted/50 border-l-2 border-primary pl-3 py-1.5 rounded-r">
                                 {msg.quote_cited}
                               </blockquote>
                             )}
@@ -1209,7 +1209,7 @@ export default function EvaluationDashboard({
                 <button
                   type="button"
                   onClick={() => setActiveTab('agents')}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md border border-border text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-secondary cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md border border-border text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>4-Agent Panel</span>
@@ -1217,7 +1217,7 @@ export default function EvaluationDashboard({
                 <button
                   type="button"
                   onClick={() => setActiveTab('decision')}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:bg-blue-600 cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:brightness-95 cursor-pointer"
                 >
                   <span>Next: Final Verdict</span>
                   <ChevronRight className="w-4 h-4" />
@@ -1235,7 +1235,7 @@ export default function EvaluationDashboard({
         <section className="space-y-6">
           {viewMode === 'all' && (
             <div className="flex items-center gap-2 pb-2 border-b border-border">
-              <Award className="w-5 h-5 text-primary" />
+              <Award className="w-5 h-5 text-accent-foreground" />
               <h3 className="text-lg font-semibold">4. Final Adjudication & Follow-Ups</h3>
             </div>
           )}
@@ -1252,7 +1252,7 @@ export default function EvaluationDashboard({
               {result.final_decision?.summary}
             </p>
 
-            <div className="p-4 rounded-md bg-secondary/50 border border-border">
+            <div className="p-4 rounded-md bg-muted/50 border border-border">
               <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-1">
                 Weighting Methodology (Non-Averaged)
               </div>
@@ -1316,14 +1316,14 @@ export default function EvaluationDashboard({
           {(result.final_decision?.unresolved_disagreements || []).length > 0 && (
             <div className="p-6 rounded-lg bg-card border border-border shadow-xs space-y-3">
               <h4 className="text-sm font-semibold flex items-center gap-2 text-foreground">
-                <HelpCircle className="w-4 h-4 text-primary" />
+                <HelpCircle className="w-4 h-4 text-accent-foreground" />
                 Unresolved Panel Tension
               </h4>
               {(result.final_decision?.unresolved_disagreements || []).map((dis, i) => (
-                <div key={i} className="p-4 rounded-md bg-accent/60 border border-blue-200">
+                <div key={i} className="p-4 rounded-md bg-accent/60 border border-emerald-200">
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
                     <span className="text-xs font-semibold text-foreground">{dis.topic}</span>
-                    <span className="text-[11px] font-medium px-2.5 py-0.5 rounded bg-card border border-blue-200 text-accent-foreground">
+                    <span className="text-[11px] font-medium px-2.5 py-0.5 rounded bg-card border border-emerald-200 text-accent-foreground">
                       {(dis.agents_involved || []).join(' vs ')}
                     </span>
                   </div>
@@ -1338,7 +1338,7 @@ export default function EvaluationDashboard({
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-primary" />
+                    <Sparkles className="w-4 h-4 text-accent-foreground" />
                     Recommended Next-Round Interview Questions
                   </h4>
                   <p className="text-xs text-muted-foreground mt-0.5">
@@ -1348,7 +1348,7 @@ export default function EvaluationDashboard({
                 <button
                   type="button"
                   onClick={handleCopyFollowUps}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-border text-xs font-medium hover:bg-secondary cursor-pointer no-print"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-border text-xs font-medium hover:bg-muted cursor-pointer no-print"
                 >
                   {copiedQuestions ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                   <span>{copiedQuestions ? 'Copied' : 'Copy All'}</span>
@@ -1356,7 +1356,7 @@ export default function EvaluationDashboard({
               </div>
               <ol className="space-y-2.5 list-decimal list-inside">
                 {(result.follow_up_questions || []).map((q, idx) => (
-                  <li key={idx} className="p-3.5 rounded-md bg-secondary/50 border border-border text-xs md:text-sm text-foreground">
+                  <li key={idx} className="p-3.5 rounded-md bg-muted/50 border border-border text-xs md:text-sm text-foreground">
                     {q}
                   </li>
                 ))}
@@ -1369,7 +1369,7 @@ export default function EvaluationDashboard({
               <button
                 type="button"
                 onClick={() => setActiveTab('debate')}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md border border-border text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-secondary cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md border border-border text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Decision Guide & Voice</span>
@@ -1377,7 +1377,7 @@ export default function EvaluationDashboard({
               <button
                 type="button"
                 onClick={onReset}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:bg-blue-600 cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:brightness-95 cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Evaluate Another Candidate</span>
