@@ -11,6 +11,7 @@ import {
   RecommendationLevel,
   UnresolvedDisagreement,
   AgentWeights,
+  DecisionGuidance,
 } from '../types/evaluation';
 import { DEFAULT_AGENT_WEIGHTS, normalizeWeights } from './settingsStorage';
 
@@ -83,6 +84,7 @@ export function generateDynamicEvaluation(
   const debateRounds = generateStructuredDebateRounds(profile, evaluations, analysis);
   const finalDecision = synthesizeFinalDecision(profile, evaluations, debateRounds, weights, analysis, jdText);
   const followUpQuestions = buildFollowUpQuestions(profile, analysis, jdText);
+  const decisionGuidance = buildDecisionGuidance(profile, evaluations, finalDecision.recommendation, finalDecision.overall_score, analysis, jdText);
 
   return {
     candidate_profile: profile,
@@ -90,6 +92,7 @@ export function generateDynamicEvaluation(
     debate_rounds: debateRounds,
     final_decision: finalDecision,
     follow_up_questions: followUpQuestions,
+    decision_guidance: decisionGuidance,
     evaluation_mode: 'heuristic',
   };
 }
@@ -701,7 +704,7 @@ function generateIndependentAgentEvaluations(
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 4. STRUCTURED 2-ROUND DEBATE
+// 4. HIRING DECISION GUIDANCE & ADVISOR BRIEFINGS
 // ─────────────────────────────────────────────────────────────────────────────
 
 function generateStructuredDebateRounds(
@@ -710,27 +713,39 @@ function generateStructuredDebateRounds(
   analysis: DocumentAnalysis
 ): DebateRound[] {
   const [techEval, hrEval, hmEval, skepticEval] = evaluations;
-  const focusTopic =
-    analysis.matchedJdSkills.slice(0, 2).join(' & ') ||
-    profile.skills.slice(0, 2).map((s) => s.name).join(' & ') ||
-    'Role Fit & Evidence Depth';
+  const verifiedList = analysis.verifiedSkills.slice(0, 4).join(', ');
+  const missingList = analysis.missingJdSkills.slice(0, 4).join(', ');
+  const unverifiedList = analysis.resumeOnlySkills.slice(0, 4).join(', ');
 
   const skepticDelta = analysis.verifiedSkills.length >= 2 && analysis.redFlagSignals.length <= 1 ? 4 : -3;
   const revisedSkepticScore = clamp(skepticEval.score + skepticDelta, 12, 92);
 
   const round1: DebateRound = {
     round_number: 1,
-    theme: `Cross-Examination on ${focusTopic}`,
+    theme: `Case For vs. Case Against Employing ${profile.name}`,
     messages: [
+      {
+        agent_name: 'Hiring Manager',
+        round_number: 1,
+        message_type: 'opening',
+        target_agent: 'Why Hire',
+        content:
+          hmEval.score >= 72
+            ? `If you need impact on ${analysis.matchedJdSkills.slice(0, 3).join(', ') || 'this role'}, ${profile.name} looks ready to contribute quickly. They covered ${Math.round(analysis.jdCoverageRatio * 100)}% of your role requirements and backed their work with ${analysis.metricMatches} concrete metric(s).`
+            : `Right now the business case to hire ${profile.name} is weak: only ${Math.round(analysis.jdCoverageRatio * 100)}% of your role requirements showed positive evidence and ${analysis.metricMatches} measurable outcome(s) appeared in the dossier. Only proceed if you are willing to invest heavily in ramp-up.`,
+        quote_cited: hmEval.evidence[0]?.fact_or_quote,
+        revised_score: hmEval.score,
+        revised_confidence: hmEval.confidence,
+      },
       {
         agent_name: 'Skeptic Analyst',
         round_number: 1,
         message_type: 'challenge',
-        target_agent: 'Technical Evaluator',
+        target_agent: 'Why Pause / Pass',
         content:
           analysis.redFlagSignals.length > 0
-            ? `I am challenging ${techEval.score}/100 for ${profile.name}. Key concern: ${analysis.redFlagSignals[0]} ${analysis.resumeOnlySkills.length > 0 ? `Also, ${analysis.resumeOnlySkills.slice(0, 3).join(', ')} appear on the resume without interview depth.` : ''}`
-            : `I am probing ${techEval.score}/100 for ${profile.name}. Even with solid evidence, how confident are we that individual ownership is separated from team tooling?`,
+            ? `Before making an offer to ${profile.name}, look closely at the risk: ${analysis.redFlagSignals[0]}${unverifiedList ? ` In addition, ${unverifiedList} appeared on the resume without hands-on proof in the interview.` : ''}`
+            : `I did not find severe contradictions in ${profile.name}'s answers, so the main check for you is verifying how much of the reported metrics came from individual ownership versus surrounding team infrastructure.`,
         quote_cited: skepticEval.evidence[0]?.fact_or_quote,
         revised_score: skepticEval.score,
         revised_confidence: skepticEval.confidence,
@@ -739,11 +754,11 @@ function generateStructuredDebateRounds(
         agent_name: 'Technical Evaluator',
         round_number: 1,
         message_type: 'response',
-        target_agent: 'Skeptic Analyst',
+        target_agent: 'Hands-On Proof',
         content:
           analysis.verifiedSkills.length > 0
-            ? `In the transcript, ${profile.name} explicitly covered ${analysis.verifiedSkills.slice(0, 4).join(', ')} with ${analysis.metricMatches} concrete metric(s). ${analysis.missingJdSkills.length > 0 ? `However, I acknowledge gaps on ${analysis.missingJdSkills.slice(0, 3).join(', ')}.` : 'That backs up the technical score.'}`
-            : `I concede the Skeptic's point—the uploaded transcript has very little verified technical depth (${analysis.transcriptWords} words), keeping my technical conviction capped at ${techEval.score}/100.`,
+            ? `From a technical standpoint, you can trust ${profile.name} on ${verifiedList}—those showed up in both the resume and real interview explanations.${missingList ? ` What you have NOT seen proven yet is ${missingList}, so do not assume day-one mastery there.` : ''}`
+            : `I cannot verify hands-on depth for ${profile.name} from this transcript (${analysis.transcriptWords} words, no positive skill corroboration). Require a practical work sample or technical screen before deciding.`,
         quote_cited: techEval.evidence[0]?.fact_or_quote,
         revised_score: techEval.score,
         revised_confidence: techEval.confidence,
@@ -751,45 +766,34 @@ function generateStructuredDebateRounds(
       {
         agent_name: 'HR & Culture Analyst',
         round_number: 1,
-        message_type: 'challenge',
-        target_agent: 'Hiring Manager',
+        message_type: 'response',
+        target_agent: 'Team & Ownership Fit',
         content:
-          analysis.collaborationSignals >= 2
-            ? `Looking at communication, ${profile.name} showed ${analysis.collaborationSignals} behavioral/collaboration signals across ${analysis.transcriptWords} transcript words. Hiring Manager, does role velocity align with how they work with teams?`
-            : `Behavioral evidence is thin (${analysis.collaborationSignals} collaboration markers). Hiring Manager, are we taking on team-dynamics risk if we move forward without a behavioral follow-up?`,
+          analysis.collaborationSignals >= 2 && analysis.evasiveCount === 0
+            ? `On team dynamics, ${profile.name} gave clear, accountable answers (${analysis.collaborationSignals} collaboration/ownership markers) without deflecting blame—a solid signal for working smoothly with peers.`
+            : analysis.evasiveCount > 0
+            ? `Watch out for accountability: the transcript included ${analysis.evasiveCount} low-ownership or evasive phrase(s). Probe how they handle failure personally before hiring them into an autonomous role.`
+            : `Behavioral signal is light (${analysis.collaborationSignals} collaboration markers). Ask specific conflict and post-mortem questions so you know how they behave under disagreement.`,
         quote_cited: hrEval.evidence[0]?.fact_or_quote,
         revised_score: hrEval.score,
         revised_confidence: hrEval.confidence,
-      },
-      {
-        agent_name: 'Hiring Manager',
-        round_number: 1,
-        message_type: 'response',
-        target_agent: 'HR & Culture Analyst',
-        content:
-          hmEval.score >= 70
-            ? `With ${Math.round(analysis.jdCoverageRatio * 100)}% JD coverage and ${analysis.metricMatches} outcome metric(s), execution fit looks solid—provided we probe any missing areas before an offer.`
-            : `Given only ${Math.round(analysis.jdCoverageRatio * 100)}% JD coverage and ${analysis.metricMatches} quantified outcomes, I cannot justify a strong hire without targeted follow-up proof.`,
-        quote_cited: hmEval.evidence[0]?.fact_or_quote,
-        revised_score: hmEval.score,
-        revised_confidence: hmEval.confidence,
       },
     ],
   };
 
   const round2: DebateRound = {
     round_number: 2,
-    theme: 'Score Calibration & Final Rebuttals',
+    theme: 'Pre-Offer Checks & First-90-Days Guardrails',
     messages: [
       {
         agent_name: 'Skeptic Analyst',
         round_number: 2,
         message_type: 'synthesis',
-        target_agent: 'Technical Evaluator',
+        target_agent: 'Pre-Offer Check',
         content:
           skepticDelta > 0
-            ? `Cross-referenced evidence holds up well enough to adjust my score +${skepticDelta} pts to ${revisedSkepticScore}/100, though ${analysis.missingJdSkills[0] ? `missing ${analysis.missingJdSkills[0]} coverage` : 'scope clarity'} remains an open watchpoint.`
-            : `After rebuttal, unresolved gaps (${analysis.redFlagSignals.length} risk flag(s)) remain unaddressed, so I am lowering my score to ${revisedSkepticScore}/100.`,
+            ? `If you move forward with ${profile.name}, keep one pre-offer check: confirm ${missingList || unverifiedList || 'individual vs. team contribution scope'} in a targeted 20-minute reference or technical check.`
+            : `My guidance is to hold off on an offer until ${profile.name} passes a direct hands-on assessment covering ${missingList || 'core role responsibilities'}—the current evidence gap is too wide to waive.`,
         quote_cited: skepticEval.evidence[0]?.fact_or_quote,
         revised_score: revisedSkepticScore,
         revised_confidence: Math.min(0.95, Number((skepticEval.confidence + 0.03).toFixed(2))),
@@ -798,8 +802,11 @@ function generateStructuredDebateRounds(
         agent_name: 'Technical Evaluator',
         round_number: 2,
         message_type: 'closing',
-        target_agent: 'Hiring Manager',
-        content: `Closing technical position at ${techEval.score}/100 (${techEval.recommendation.replace(/_/g, ' ')}). ${analysis.verifiedSkills.length > 0 ? `Verified skills: ${analysis.verifiedSkills.slice(0, 4).join(', ')}.` : 'Insufficient verified technical depth.'}`,
+        target_agent: 'Technical Onboarding',
+        content:
+          techEval.score >= 70
+            ? `If you hire ${profile.name}, assign them early ownership in ${verifiedList || 'their strongest areas'} while pairing them with a peer reviewer on ${missingList || 'new production workflows'} during month one.`
+            : `Do not place ${profile.name} into a solo or lead technical seat without verified execution on ${missingList || 'your core stack'}—ramp risk is high.`,
         quote_cited: techEval.evidence[0]?.fact_or_quote,
         revised_score: techEval.score,
         revised_confidence: techEval.confidence,
@@ -808,8 +815,11 @@ function generateStructuredDebateRounds(
         agent_name: 'HR & Culture Analyst',
         round_number: 2,
         message_type: 'closing',
-        target_agent: 'Technical Evaluator',
-        content: `Closing culture & communication score at ${hrEval.score}/100 (${hrEval.recommendation.replace(/_/g, ' ')}).`,
+        target_agent: 'Management Style',
+        content:
+          hrEval.score >= 70
+            ? `${profile.name} should integrate cleanly with structured feedback loops and clear team ownership boundaries.`
+            : `If hired, set explicit milestone check-ins and clear individual accountability expectations from week one.`,
         quote_cited: hrEval.evidence[0]?.fact_or_quote,
         revised_score: hrEval.score,
         revised_confidence: hrEval.confidence,
@@ -818,8 +828,11 @@ function generateStructuredDebateRounds(
         agent_name: 'Hiring Manager',
         round_number: 2,
         message_type: 'closing',
-        target_agent: 'Skeptic Analyst',
-        content: `Closing business fit assessment at ${hmEval.score}/100 (${hmEval.recommendation.replace(/_/g, ' ')}). Ready for weighted panel adjudication.`,
+        target_agent: 'Final Counsel',
+        content:
+          hmEval.score >= 74
+            ? `Bottom line for your decision: ${profile.name} clears the bar for impact and role alignment. Verify the open items above, align on 90-day deliverables, and proceed with confidence.`
+            : `Bottom line for your decision: do not extend an offer yet. Either run a focused follow-up round to close the evidence gaps or prioritize stronger-matched candidates.`,
         quote_cited: hmEval.evidence[0]?.fact_or_quote,
         revised_score: hmEval.score,
         revised_confidence: hmEval.confidence,
@@ -957,4 +970,90 @@ function buildFollowUpQuestions(
   }
 
   return questions.slice(0, 4);
+}
+
+function buildDecisionGuidance(
+  profile: CandidateProfile,
+  _evaluations: AgentEvaluation[],
+  recommendation: RecommendationLevel,
+  overallScore: number,
+  analysis: DocumentAnalysis,
+  jdText: string
+): DecisionGuidance {
+  const verified = analysis.verifiedSkills.slice(0, 4).join(', ');
+  const missing = analysis.missingJdSkills.slice(0, 4).join(', ');
+  const resumeOnly = analysis.resumeOnlySkills.slice(0, 4).join(', ');
+
+  let bottomLine = '';
+  if (recommendation === 'STRONG_HIRE' || recommendation === 'HIRE') {
+    bottomLine = `Employ ${profile.name} (${overallScore}/100) if you want proven strength in ${verified || 'their core domain'}${missing ? `, while validating ${missing} during final checks or early onboarding` : ''}.`;
+  } else if (recommendation === 'LEAN_HIRE') {
+    bottomLine = `${profile.name} is a conditional hire (${overallScore}/100): solid foundation in ${verified || 'core skills'}, but do not extend an offer until ${missing || 'key role gaps'} are tested live.`;
+  } else {
+    bottomLine = `Pass on employing ${profile.name} for this role right now (${overallScore}/100). Major evidence gaps${analysis.evasiveCount > 0 ? ' and low-ownership answers' : ''} make this a high-risk hire.`;
+  }
+
+  const hireIf: string[] = [];
+  if (verified) {
+    hireIf.push(`Your immediate priority requires hands-on execution in ${verified}.`);
+  }
+  if (analysis.metricMatches > 0) {
+    hireIf.push(`You value outcome-oriented delivery (${analysis.metricMatches} concrete metrics verified in their track record).`);
+  }
+  if (analysis.collaborationSignals >= 2 && analysis.evasiveCount === 0) {
+    hireIf.push('You need a collaborative communicator who owns past mistakes openly.');
+  }
+  if (hireIf.length === 0) {
+    hireIf.push('You are hiring for a junior/trainable seat and can provide heavy hands-on mentorship.');
+  }
+
+  const passIf: string[] = [];
+  if (missing) {
+    passIf.push(`You need day-one autonomy in ${missing} without training time.`);
+  }
+  if (resumeOnly) {
+    passIf.push(`Unverified resume claims (${resumeOnly}) are mission-critical for week one.`);
+  }
+  if (analysis.evasiveCount > 0) {
+    passIf.push('You require high individual accountability—the interview contained evasive or blame-shifting answers.');
+  }
+  if (analysis.metricMatches === 0) {
+    passIf.push('You need senior-level quantified business or systems impact before hiring.');
+  }
+  if (passIf.length === 0) {
+    passIf.push('Reference checks reveal concerns about individual vs. team contribution scope.');
+  }
+
+  const conditionsBeforeOffer: string[] = [];
+  if (missing) {
+    conditionsBeforeOffer.push(`Run a 30-minute practical scenario covering ${missing}.`);
+  }
+  if (resumeOnly) {
+    conditionsBeforeOffer.push(`Probe real project ownership for resume-only skills: ${resumeOnly}.`);
+  }
+  if (analysis.collaborationSignals < 2) {
+    conditionsBeforeOffer.push('Complete a focused behavioral check on conflict resolution and feedback.');
+  }
+  conditionsBeforeOffer.push('Conduct at least one backchannel/reference check verifying individual scope.');
+
+  const first90DaysFocus: string[] = [];
+  if (verified) {
+    first90DaysFocus.push(`Anchor Days 1–30 deliverables around ${verified} for an early win.`);
+  }
+  if (missing) {
+    first90DaysFocus.push(`Pair with a senior peer on ${missing} during Days 30–60 before granting solo sign-off.`);
+  }
+  first90DaysFocus.push(
+    jdText
+      ? 'Set explicit 30/60/90-day milestones tied directly to the target Job Description.'
+      : 'Establish clear scope boundaries and weekly feedback checkpoints in the first 90 days.'
+  );
+
+  return {
+    bottom_line: bottomLine,
+    hire_if: hireIf.slice(0, 3),
+    pass_if: passIf.slice(0, 3),
+    conditions_before_offer: conditionsBeforeOffer.slice(0, 4),
+    first_90_days_focus: first90DaysFocus.slice(0, 3),
+  };
 }

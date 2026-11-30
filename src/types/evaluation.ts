@@ -101,12 +101,21 @@ export interface FinalDecision {
   unresolved_disagreements: UnresolvedDisagreement[];
 }
 
+export interface DecisionGuidance {
+  bottom_line: string;
+  hire_if: string[];
+  pass_if: string[];
+  conditions_before_offer: string[];
+  first_90_days_focus: string[];
+}
+
 export interface EvaluationResult {
   id?: string;
   evaluated_at?: string;
   job_description?: string;
   evaluation_mode?: 'llm' | 'heuristic';
   follow_up_questions?: string[];
+  decision_guidance?: DecisionGuidance;
   candidate_profile: CandidateProfile;
   agent_evaluations: AgentEvaluation[];
   debate_rounds: DebateRound[];

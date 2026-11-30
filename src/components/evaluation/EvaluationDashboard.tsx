@@ -26,7 +26,6 @@ import {
   Sparkles,
   ChevronRight,
   UserCheck,
-  MessageSquare,
   HelpCircle,
   Briefcase,
   Radio,
@@ -39,7 +38,68 @@ import {
   Layers,
   LayoutList,
   ArrowLeft,
+  Compass,
+  ThumbsUp,
+  ThumbsDown,
+  ClipboardCheck,
+  CalendarClock,
 } from 'lucide-react';
+
+type HiringLensKey = 'balanced' | 'zero_risk' | 'ship_fast' | 'culture_first';
+
+const HIRING_LENSES: Record<
+  HiringLensKey,
+  {
+    label: string;
+    subtitle: string;
+    weights: Record<string, number>;
+  }
+> = {
+  balanced: {
+    label: 'Balanced Panel',
+    subtitle: 'Your configured committee weights',
+    weights: {},
+  },
+  zero_risk: {
+    label: 'Strict Risk Bar',
+    subtitle: 'Prioritizes Skeptic & verified depth (40% Skeptic, 35% Technical)',
+    weights: {
+      'Skeptic Analyst': 0.40,
+      'Technical Evaluator': 0.35,
+      'Hiring Manager': 0.15,
+      'HR & Culture Analyst': 0.10,
+    },
+  },
+  ship_fast: {
+    label: 'Day-1 Impact',
+    subtitle: 'Prioritizes execution ROI & technical readiness (45% HM, 35% Tech)',
+    weights: {
+      'Hiring Manager': 0.45,
+      'Technical Evaluator': 0.35,
+      'HR & Culture Analyst': 0.10,
+      'Skeptic Analyst': 0.10,
+    },
+  },
+  culture_first: {
+    label: 'Team & Ownership',
+    subtitle: 'Prioritizes collaboration & accountability (40% HR, 30% Skeptic)',
+    weights: {
+      'HR & Culture Analyst': 0.40,
+      'Skeptic Analyst': 0.30,
+      'Hiring Manager': 0.15,
+      'Technical Evaluator': 0.15,
+    },
+  },
+};
+
+function scoreToVerdict(score: number): RecommendationLevel {
+  if (score >= 85) return 'STRONG_HIRE';
+  if (score >= 74) return 'HIRE';
+  if (score >= 62) return 'LEAN_HIRE';
+  if (score >= 48) return 'LEAN_NO_HIRE';
+  if (score >= 34) return 'NO_HIRE';
+  return 'STRONG_NO_HIRE';
+}
 
 interface EvaluationDashboardProps {
   result: EvaluationResult;
@@ -143,6 +203,7 @@ export default function EvaluationDashboard({
   const [viewMode, setViewMode] = useState<'tabbed' | 'all'>('tabbed');
   const [selectedAgentIndex, setSelectedAgentIndex] = useState<number>(0);
   const [activeRound, setActiveRound] = useState<number | 'all'>('all');
+  const [hiringLens, setHiringLens] = useState<HiringLensKey>('balanced');
   const [copiedQuestions, setCopiedQuestions] = useState(false);
 
   // Voice playback state
@@ -299,7 +360,7 @@ export default function EvaluationDashboard({
   const tabs: { id: 'profile' | 'agents' | 'debate' | 'decision'; label: string; icon: any }[] = [
     { id: 'profile', label: '1. Candidate Dossier', icon: FileText },
     { id: 'agents', label: '2. 4-Agent Panel', icon: UserCheck },
-    { id: 'debate', label: '3. Debate & Voice', icon: MessageSquare },
+    { id: 'debate', label: '3. Decision Guide & Voice', icon: Compass },
     { id: 'decision', label: '4. Final Verdict', icon: Award },
   ];
 
@@ -801,7 +862,7 @@ export default function EvaluationDashboard({
                 onClick={() => setActiveTab('debate')}
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-black text-white text-xs font-semibold hover:bg-neutral-800 cursor-pointer"
               >
-                <span>Next: Debate & Voice</span>
+                <span>Next: Decision Guide & Voice</span>
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
@@ -810,229 +871,373 @@ export default function EvaluationDashboard({
       )}
 
       {/* ─────────────────────────────────────────────────────────────
-          SECTION 3: LIVE DEBATE & VOICE
+          SECTION 3: HIRING DECISION GUIDE & VOICE BRIEFING
          ───────────────────────────────────────────────────────────── */}
-      {(viewMode === 'all' || activeTab === 'debate') && (
-        <section className="space-y-6">
-          {viewMode === 'all' && (
-            <div className="flex items-center gap-2 pb-2 border-b border-black/10">
-              <MessageSquare className="w-5 h-5" />
-              <h3 className="text-lg font-bold">3. 2-Round Cross-Examination Debate</h3>
-            </div>
-          )}
+      {(viewMode === 'all' || activeTab === 'debate') && (() => {
+        const lensWeights =
+          hiringLens === 'balanced'
+            ? result.final_decision?.agent_weights || {}
+            : HIRING_LENSES[hiringLens].weights;
 
-          {/* Voice Controller */}
-          <div className="p-5 rounded-3xl bg-zinc-950 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
-            <div className="flex items-center gap-3.5">
-              <div className="w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center">
-                {isLoadingAudio ? (
-                  <Loader2 className="w-5 h-5 animate-spin text-cyan-300" />
-                ) : isPlayingVoice ? (
-                  <Radio className="w-5 h-5 text-emerald-400 animate-pulse" />
-                ) : (
-                  <Volume2 className="w-5 h-5 text-white/80" />
-                )}
+        const simulatedScore =
+          hiringLens === 'balanced'
+            ? overallScore
+            : Math.round(
+                agentList.reduce((acc: number, agent: any) => {
+                  const w = lensWeights[agent.agent_name] ?? 0.25;
+                  return acc + (Number(agent.score) || 0) * w;
+                }, 0)
+              );
+        const simulatedRec = formatRecommendation(
+          hiringLens === 'balanced' ? result.final_decision?.recommendation : scoreToVerdict(simulatedScore)
+        );
+        const guidance = result.decision_guidance;
+
+        return (
+          <section className="space-y-6">
+            {viewMode === 'all' && (
+              <div className="flex items-center gap-2 pb-2 border-b border-black/10">
+                <Compass className="w-5 h-5" />
+                <h3 className="text-lg font-bold">3. Hiring Decision Guide & Audio Briefing</h3>
               </div>
-              <div>
-                <div className="text-sm font-bold flex items-center gap-2">
-                  <span>Voice Debate Playback</span>
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-white/80">
-                    {elevenLabsEnabled ? 'ElevenLabs + Fallback' : 'Web Speech API'}
+            )}
+
+            {/* Bottom-Line Hiring Counsel + Priority Stress-Tester */}
+            <div className="p-6 md:p-8 rounded-3xl bg-white border border-black/10 shadow-sm space-y-6">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-black/10">
+                <div className="space-y-1.5 max-w-2xl">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-black/45">
+                    Panel Counsel for Your Hiring Choice
+                  </span>
+                  <h4 className="text-lg md:text-xl font-extrabold text-[#111111]">
+                    Should you employ {result.candidate_profile.name}?
+                  </h4>
+                  <p className="text-xs md:text-sm text-black/75 leading-relaxed">
+                    {guidance?.bottom_line || result.final_decision?.summary}
+                  </p>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-zinc-50 border border-black/10 min-w-[220px]">
+                  <div className="text-[11px] font-semibold text-black/50 mb-1">
+                    {HIRING_LENSES[hiringLens].label} Verdict
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-2xl font-extrabold text-[#111111]">
+                      {simulatedScore}
+                      <span className="text-xs font-normal text-black/45"> / 100</span>
+                    </span>
+                    <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${simulatedRec.color}`}>
+                      {simulatedRec.label}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Interactive Hiring Priority Switcher */}
+              <div className="space-y-2.5 no-print">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-[#111111]">
+                    Test this decision against what matters most for this seat:
+                  </span>
+                  <span className="text-[11px] text-black/55">
+                    {HIRING_LENSES[hiringLens].subtitle}
                   </span>
                 </div>
-                <p className="text-xs text-white/60">
-                  {currentMessageIndex !== null
-                    ? `Speaking turn ${currentMessageIndex + 1} of ${allDebateMessages.length}: ${allDebateMessages[currentMessageIndex]?.agent_name}`
-                    : 'Listen to all 4 agents cross-examine evidence aloud, or click any turn below.'}
-                </p>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                  {(Object.keys(HIRING_LENSES) as HiringLensKey[]).map((key) => {
+                    const active = hiringLens === key;
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => setHiringLens(key)}
+                        className={`px-3.5 py-2.5 rounded-xl text-xs font-semibold border text-left transition-all cursor-pointer ${
+                          active
+                            ? 'bg-black text-white border-black shadow-xs'
+                            : 'bg-zinc-50 text-black/75 border-black/10 hover:border-black/30'
+                        }`}
+                      >
+                        {HIRING_LENSES[key].label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Hire If vs Pass If */}
+              {guidance && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="p-5 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 space-y-2.5">
+                    <h5 className="text-xs font-bold uppercase tracking-wider text-emerald-900 flex items-center gap-1.5">
+                      <ThumbsUp className="w-4 h-4 text-emerald-700" />
+                      Employ This Person If…
+                    </h5>
+                    <ul className="space-y-2">
+                      {guidance.hire_if.map((item, idx) => (
+                        <li key={idx} className="text-xs text-emerald-950 flex items-start gap-2">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 mt-0.5 flex-shrink-0" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="p-5 rounded-2xl bg-rose-50/60 border border-rose-200/80 space-y-2.5">
+                    <h5 className="text-xs font-bold uppercase tracking-wider text-rose-900 flex items-center gap-1.5">
+                      <ThumbsDown className="w-4 h-4 text-rose-700" />
+                      Pass or Hold Off If…
+                    </h5>
+                    <ul className="space-y-2">
+                      {guidance.pass_if.map((item, idx) => (
+                        <li key={idx} className="text-xs text-rose-950 flex items-start gap-2">
+                          <AlertTriangle className="w-3.5 h-3.5 text-rose-600 mt-0.5 flex-shrink-0" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              )}
+
+              {/* Pre-Offer Checks & First 90 Days */}
+              {guidance && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="p-5 rounded-2xl bg-zinc-50 border border-black/10 space-y-2.5">
+                    <h5 className="text-xs font-bold uppercase tracking-wider text-black/70 flex items-center gap-1.5">
+                      <ClipboardCheck className="w-4 h-4" />
+                      Verify Before Extending an Offer
+                    </h5>
+                    <ul className="space-y-2">
+                      {guidance.conditions_before_offer.map((item, idx) => (
+                        <li key={idx} className="text-xs text-black/80 flex items-start gap-2">
+                          <span className="font-bold text-black/45">{idx + 1}.</span>
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="p-5 rounded-2xl bg-zinc-50 border border-black/10 space-y-2.5">
+                    <h5 className="text-xs font-bold uppercase tracking-wider text-black/70 flex items-center gap-1.5">
+                      <CalendarClock className="w-4 h-4" />
+                      If You Hire Them: First 90 Days Plan
+                    </h5>
+                    <ul className="space-y-2">
+                      {guidance.first_90_days_focus.map((item, idx) => (
+                        <li key={idx} className="text-xs text-black/80 flex items-start gap-2">
+                          <span className="w-1.5 h-1.5 rounded-full bg-black/50 mt-1.5 flex-shrink-0" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Voice Advisor Briefing Controller */}
+            <div className="p-5 rounded-3xl bg-zinc-950 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
+              <div className="flex items-center gap-3.5">
+                <div className="w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center">
+                  {isLoadingAudio ? (
+                    <Loader2 className="w-5 h-5 animate-spin text-cyan-300" />
+                  ) : isPlayingVoice ? (
+                    <Radio className="w-5 h-5 text-emerald-400 animate-pulse" />
+                  ) : (
+                    <Volume2 className="w-5 h-5 text-white/80" />
+                  )}
+                </div>
+                <div>
+                  <div className="text-sm font-bold flex items-center gap-2">
+                    <span>Audio Decision Briefing</span>
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-white/80">
+                      {elevenLabsEnabled ? 'ElevenLabs + Web Speech' : 'Web Speech API'}
+                    </span>
+                  </div>
+                  <p className="text-xs text-white/60">
+                    {currentMessageIndex !== null
+                      ? `Briefing ${currentMessageIndex + 1} of ${allDebateMessages.length}: ${allDebateMessages[currentMessageIndex]?.agent_name}`
+                      : 'Hear each evaluator advise you directly on hiring, risks, pre-offer checks, and onboarding.'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2.5">
+                <label htmlFor="voice-speed" className="sr-only">
+                  Playback speed
+                </label>
+                <select
+                  id="voice-speed"
+                  value={voiceSpeed}
+                  onChange={(e) => setVoiceSpeed(Number(e.target.value))}
+                  className="px-3 py-2 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-white cursor-pointer"
+                >
+                  <option value={0.85} className="text-black">0.85x</option>
+                  <option value={1.0} className="text-black">1.0x</option>
+                  <option value={1.25} className="text-black">1.25x</option>
+                  <option value={1.5} className="text-black">1.5x</option>
+                </select>
+
+                <button
+                  type="button"
+                  onClick={toggleVoicePlayback}
+                  className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white text-black text-xs font-bold hover:bg-zinc-200 cursor-pointer"
+                >
+                  {isPlayingVoice ? (
+                    <>
+                      <Pause className="w-3.5 h-3.5" />
+                      <span>Stop</span>
+                    </>
+                  ) : (
+                    <>
+                      <Play className="w-3.5 h-3.5" />
+                      <span>Play Full Briefing</span>
+                    </>
+                  )}
+                </button>
+
+                {isPlayingVoice && (
+                  <button
+                    type="button"
+                    onClick={stopVoice}
+                    aria-label="Mute playback"
+                    className="p-2 rounded-full bg-white/10 hover:bg-white/20 cursor-pointer"
+                  >
+                    <VolumeX className="w-4 h-4" />
+                  </button>
+                )}
               </div>
             </div>
 
-            <div className="flex items-center gap-2.5">
-              <label htmlFor="voice-speed" className="sr-only">
-                Playback speed
-              </label>
-              <select
-                id="voice-speed"
-                value={voiceSpeed}
-                onChange={(e) => setVoiceSpeed(Number(e.target.value))}
-                className="px-3 py-2 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-white cursor-pointer"
-              >
-                <option value={0.85} className="text-black">0.85x</option>
-                <option value={1.0} className="text-black">1.0x</option>
-                <option value={1.25} className="text-black">1.25x</option>
-                <option value={1.5} className="text-black">1.5x</option>
-              </select>
-
+            {/* Guidance Chapter Filter */}
+            <div className="flex flex-wrap items-center gap-2 no-print">
               <button
                 type="button"
-                onClick={toggleVoicePlayback}
-                className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white text-black text-xs font-bold hover:bg-zinc-200 cursor-pointer"
-              >
-                {isPlayingVoice ? (
-                  <>
-                    <Pause className="w-3.5 h-3.5" />
-                    <span>Stop</span>
-                  </>
-                ) : (
-                  <>
-                    <Play className="w-3.5 h-3.5" />
-                    <span>Play Debate</span>
-                  </>
-                )}
-              </button>
-
-              {isPlayingVoice && (
-                <button
-                  type="button"
-                  onClick={stopVoice}
-                  aria-label="Mute playback"
-                  className="p-2 rounded-full bg-white/10 hover:bg-white/20 cursor-pointer"
-                >
-                  <VolumeX className="w-4 h-4" />
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Round Filter */}
-          <div className="flex flex-wrap items-center gap-2 no-print">
-            <button
-              type="button"
-              onClick={() => setActiveRound('all')}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border cursor-pointer ${
-                activeRound === 'all'
-                  ? 'bg-black text-white border-black'
-                  : 'bg-white text-black/70 border-black/10 hover:border-black/30'
-              }`}
-            >
-              All Rounds
-            </button>
-            {(result.debate_rounds || []).map((round) => (
-              <button
-                key={round.round_number}
-                type="button"
-                onClick={() => setActiveRound(round.round_number)}
+                onClick={() => setActiveRound('all')}
                 className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border cursor-pointer ${
-                  activeRound === round.round_number
+                  activeRound === 'all'
                     ? 'bg-black text-white border-black'
                     : 'bg-white text-black/70 border-black/10 hover:border-black/30'
                 }`}
               >
-                Round {round.round_number}: {round.theme}
+                All Guidance
               </button>
-            ))}
-          </div>
-
-          {/* Messages */}
-          <div className="space-y-6">
-            {(result.debate_rounds || [])
-              .filter((r) => activeRound === 'all' || r.round_number === activeRound)
-              .map((round) => (
-                <div key={round.round_number} className="space-y-3">
-                  <div className="text-xs font-bold uppercase tracking-wider text-black/50">
-                    Round {round.round_number} — {round.theme}
-                  </div>
-                  <div className="space-y-3">
-                    {(round.messages || []).map((msg: any, idx: number) => {
-                      const flatIndex = allDebateMessages.findIndex(
-                        (m) =>
-                          m.roundNumber === round.round_number &&
-                          m.agent_name === msg.agent_name &&
-                          m.content === msg.content
-                      );
-                      const cfg = getAgentConfig(msg.agent_name);
-                      const Icon = cfg.icon;
-                      const isSpeaking = currentMessageIndex === flatIndex && isPlayingVoice;
-
-                      return (
-                        <div
-                          key={idx}
-                          className={`p-5 rounded-2xl bg-white border transition-all ${
-                            isSpeaking
-                              ? 'border-black ring-2 ring-black/15 shadow-md'
-                              : 'border-black/10'
-                          }`}
-                        >
-                          <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-                            <div className="flex items-center gap-2.5">
-                              <div className={`w-8 h-8 rounded-lg ${cfg.bg} ${cfg.color} flex items-center justify-center`}>
-                                <Icon className="w-4 h-4" />
-                              </div>
-                              <div>
-                                <div className="text-xs font-bold text-[#111111] flex items-center gap-1.5">
-                                  <span>{msg.agent_name}</span>
-                                  {msg.target_agent && (
-                                    <span className="text-black/45 font-normal">
-                                      → {msg.target_agent}
-                                    </span>
-                                  )}
-                                </div>
-                                <span className="text-[10px] uppercase tracking-wider font-semibold text-black/45">
-                                  {msg.message_type}
-                                </span>
-                              </div>
-                            </div>
-
-                            <div className="flex items-center gap-2">
-                              {typeof msg.revised_score === 'number' && (
-                                <span className="px-2.5 py-0.5 rounded-full bg-zinc-100 text-[11px] font-bold text-[#111111]">
-                                  Score: {msg.revised_score}/100
-                                </span>
-                              )}
-                              {flatIndex >= 0 && (
-                                <button
-                                  type="button"
-                                  onClick={() => playDebateMessage(flatIndex)}
-                                  className="p-1.5 rounded-full border border-black/10 hover:bg-black/5 text-black/70 cursor-pointer no-print"
-                                  title="Play from this message"
-                                  aria-label={`Play ${msg.agent_name} message`}
-                                >
-                                  <Play className="w-3 h-3" />
-                                </button>
-                              )}
-                            </div>
-                          </div>
-
-                          <p className="text-xs md:text-sm text-black/80 leading-relaxed">
-                            {msg.content}
-                          </p>
-
-                          {msg.quote_cited && (
-                            <blockquote className="mt-2.5 text-xs font-mono text-slate-700 bg-slate-50 border-l-2 border-slate-300 pl-3 py-1.5 rounded-r-lg">
-                              {msg.quote_cited}
-                            </blockquote>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
+              {(result.debate_rounds || []).map((round) => (
+                <button
+                  key={round.round_number}
+                  type="button"
+                  onClick={() => setActiveRound(round.round_number)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border cursor-pointer ${
+                    activeRound === round.round_number
+                      ? 'bg-black text-white border-black'
+                      : 'bg-white text-black/70 border-black/10 hover:border-black/30'
+                  }`}
+                >
+                  {round.theme}
+                </button>
               ))}
-          </div>
-
-          {viewMode === 'tabbed' && (
-            <div className="pt-4 flex items-center justify-between no-print">
-              <button
-                type="button"
-                onClick={() => setActiveTab('agents')}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-black/15 text-xs font-semibold text-black/75 hover:bg-black/5 cursor-pointer"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span>4-Agent Panel</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('decision')}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-black text-white text-xs font-semibold hover:bg-neutral-800 cursor-pointer"
-              >
-                <span>Next: Final Verdict</span>
-                <ChevronRight className="w-4 h-4" />
-              </button>
             </div>
-          )}
-        </section>
-      )}
+
+            {/* Individual Advisor Guidance Cards */}
+            <div className="space-y-6">
+              {(result.debate_rounds || [])
+                .filter((r) => activeRound === 'all' || r.round_number === activeRound)
+                .map((round) => (
+                  <div key={round.round_number} className="space-y-3">
+                    <div className="text-xs font-bold uppercase tracking-wider text-black/50">
+                      {round.theme}
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {(round.messages || []).map((msg: any, idx: number) => {
+                        const flatIndex = allDebateMessages.findIndex(
+                          (m) =>
+                            m.roundNumber === round.round_number &&
+                            m.agent_name === msg.agent_name &&
+                            m.content === msg.content
+                        );
+                        const cfg = getAgentConfig(msg.agent_name);
+                        const Icon = cfg.icon;
+                        const isSpeaking = currentMessageIndex === flatIndex && isPlayingVoice;
+
+                        return (
+                          <div
+                            key={idx}
+                            className={`p-5 rounded-2xl bg-white border transition-all flex flex-col justify-between gap-3 ${
+                              isSpeaking
+                                ? 'border-black ring-2 ring-black/15 shadow-md'
+                                : 'border-black/10'
+                            }`}
+                          >
+                            <div className="space-y-2.5">
+                              <div className="flex items-center justify-between gap-2">
+                                <div className="flex items-center gap-2.5">
+                                  <div className={`w-8 h-8 rounded-lg ${cfg.bg} ${cfg.color} flex items-center justify-center`}>
+                                    <Icon className="w-4 h-4" />
+                                  </div>
+                                  <div>
+                                    <div className="text-xs font-bold text-[#111111]">
+                                      {msg.agent_name}
+                                    </div>
+                                    <span className="text-[10px] uppercase tracking-wider font-semibold text-black/50">
+                                      {msg.target_agent || 'Advisor Counsel'}
+                                    </span>
+                                  </div>
+                                </div>
+
+                                {flatIndex >= 0 && (
+                                  <button
+                                    type="button"
+                                    onClick={() => playDebateMessage(flatIndex)}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-black/10 hover:bg-black/5 text-[11px] font-semibold text-black/75 cursor-pointer no-print"
+                                    aria-label={`Listen to ${msg.agent_name}`}
+                                  >
+                                    <Play className="w-3 h-3" />
+                                    <span>Listen</span>
+                                  </button>
+                                )}
+                              </div>
+
+                              <p className="text-xs md:text-sm text-black/80 leading-relaxed">
+                                {msg.content}
+                              </p>
+                            </div>
+
+                            {msg.quote_cited && (
+                              <blockquote className="text-[11px] font-mono text-slate-700 bg-slate-50 border-l-2 border-slate-300 pl-3 py-1.5 rounded-r-lg">
+                                {msg.quote_cited}
+                              </blockquote>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+            </div>
+
+            {viewMode === 'tabbed' && (
+              <div className="pt-4 flex items-center justify-between no-print">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('agents')}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-black/15 text-xs font-semibold text-black/75 hover:bg-black/5 cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>4-Agent Panel</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('decision')}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-black text-white text-xs font-semibold hover:bg-neutral-800 cursor-pointer"
+                >
+                  <span>Next: Final Verdict</span>
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            )}
+          </section>
+        );
+      })()}
 
       {/* ─────────────────────────────────────────────────────────────
           SECTION 4: FINAL VERDICT & FOLLOW-UP QUESTIONS
@@ -1178,7 +1383,7 @@ export default function EvaluationDashboard({
                 className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-black/15 text-xs font-semibold text-black/75 hover:bg-black/5 cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Debate & Voice</span>
+                <span>Decision Guide & Voice</span>
               </button>
               <button
                 type="button"

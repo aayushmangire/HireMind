@@ -48,12 +48,28 @@ export function buildMarkdownReport(result: EvaluationResult): string {
     lines.push('');
   });
 
-  lines.push('## Debate Transcript');
+  lines.push('## Hiring Decision Guide');
+  if (result.decision_guidance) {
+    lines.push(`**Bottom Line:** ${result.decision_guidance.bottom_line}`);
+    lines.push('');
+    lines.push('### Hire If');
+    result.decision_guidance.hire_if.forEach((item) => lines.push(`- ${item}`));
+    lines.push('');
+    lines.push('### Pass / Hold If');
+    result.decision_guidance.pass_if.forEach((item) => lines.push(`- ${item}`));
+    lines.push('');
+    lines.push('### Pre-Offer Checks');
+    result.decision_guidance.conditions_before_offer.forEach((item) => lines.push(`- ${item}`));
+    lines.push('');
+    lines.push('### First 90 Days Onboarding Focus');
+    result.decision_guidance.first_90_days_focus.forEach((item) => lines.push(`- ${item}`));
+    lines.push('');
+  }
+
   debate_rounds.forEach((round) => {
-    lines.push(`### Round ${round.round_number}: ${round.theme}`);
+    lines.push(`### ${round.theme}`);
     round.messages.forEach((msg) => {
-      const target = msg.target_agent ? ` → ${msg.target_agent}` : '';
-      lines.push(`- **${msg.agent_name}${target}** (${msg.message_type}): ${msg.content}`);
+      lines.push(`- **${msg.agent_name}**: ${msg.content}`);
     });
     lines.push('');
   });
