@@ -1,6 +1,8 @@
 # 🧠 HireMind — Multi-Agent Candidate Evaluation System
 
-AI-powered candidate evaluation using **4 independent AI agents** that evaluate, **debate each other**, and produce a **weighted hiring recommendation** — complete with **voice debate** powered by ElevenLabs and Web Speech API.
+**Live App:** https://hiremind-vbgp.onrender.com/
+
+AI-powered candidate evaluation using **4 independent AI agents** that evaluate evidence, guide your hiring decision, and produce a **weighted hiring recommendation** — complete with **audio decision briefings** via Web Speech API and ElevenLabs.
 
 ## 🏗 Architecture
 
