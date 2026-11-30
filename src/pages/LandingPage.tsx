@@ -66,11 +66,6 @@ export default function LandingPage({
       {/* Hero Section */}
       <section className="max-w-6xl mx-auto px-5 pt-10 pb-14 md:pt-16 md:pb-20">
         <div className="max-w-3xl mx-auto text-center space-y-5">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white border border-black/10 text-[11px] font-semibold uppercase tracking-wider text-black/65 shadow-2xs">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-            Multi-Agent Candidate Evaluation Platform
-          </div>
-
           <div className="py-1">
             <HandwritingSvg duration={1.4} pauseDelay={1.6} className="text-[#111111]" />
           </div>
