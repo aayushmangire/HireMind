@@ -86,11 +86,11 @@ export default function App() {
       await new Promise((r) => setTimeout(r, 120));
 
       setEvaluationProgress(55);
-      setEvaluationStage("Running 4 independent persona evaluations (Technical, HR, Manager, Skeptic)...");
+      setEvaluationStage("Running 4 independent Gemini evaluators (Technical, HR, Manager, Skeptic)...");
       await new Promise((r) => setTimeout(r, 120));
 
       setEvaluationProgress(80);
-      setEvaluationStage("Executing 2-round cross-examination debate & weighted adjudication...");
+      setEvaluationStage("Synthesizing hiring guidance & weighted adjudication...");
 
       const result = await runCandidateEvaluation(
         resumeText,
@@ -145,29 +145,29 @@ export default function App() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAFAFA] text-[#111111] selection:bg-black selection:text-white">
+    <div className="min-h-screen flex flex-col bg-background text-foreground selection:bg-primary selection:text-primary-foreground">
       {/* Shared Sticky Header */}
       <header
         className={`sticky top-0 z-40 transition-all no-print ${
           isScrolled || route !== "/"
-            ? "bg-white/95 backdrop-blur-md border-b border-black/10 shadow-xs"
-            : "bg-transparent border-b border-transparent"
+            ? "bg-card/95 backdrop-blur-md border-b border-border shadow-xs"
+            : "bg-card/80 backdrop-blur-sm border-b border-border/60"
         }`}
       >
         <div className="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between gap-4">
           <button
             type="button"
             onClick={() => navigate("/")}
-            className="flex items-center gap-2.5 font-extrabold text-lg tracking-tight text-[#111111] cursor-pointer"
+            className="flex items-center gap-2.5 font-bold text-base tracking-tight text-foreground cursor-pointer"
           >
-            <span className="w-7 h-7 rounded-lg bg-black text-white flex items-center justify-center text-xs">
+            <span className="w-7 h-7 rounded-lg bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold">
               HM
             </span>
             <span>HireMind</span>
           </button>
 
           {/* Page Switcher Nav */}
-          <nav aria-label="Primary navigation" className="flex items-center gap-1 p-1 rounded-full bg-zinc-100 border border-black/5">
+          <nav aria-label="Primary navigation" className="flex items-center gap-1 p-1 rounded-lg bg-secondary border border-border">
             {navItems
               .filter((item) => item.show)
               .map((item) => {
@@ -177,10 +177,10 @@ export default function App() {
                     key={item.path}
                     type="button"
                     onClick={() => navigate(item.path)}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                    className={`px-3.5 py-1.5 rounded-md text-xs font-medium transition-all cursor-pointer ${
                       isActive
-                        ? "bg-black text-white shadow-2xs"
-                        : "text-black/65 hover:text-black"
+                        ? "bg-primary text-primary-foreground shadow-2xs"
+                        : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
                     {item.label}
@@ -194,7 +194,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setIsCompareOpen(true)}
-                className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-black/15 bg-white hover:bg-zinc-50 text-xs font-semibold cursor-pointer"
+                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-secondary text-xs font-medium text-foreground cursor-pointer"
               >
                 <GitCompare className="w-3.5 h-3.5" />
                 <span>Compare ({history.length})</span>
@@ -204,7 +204,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setIsSettingsOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-black/15 bg-white hover:bg-zinc-50 text-xs font-semibold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-secondary text-xs font-medium text-foreground cursor-pointer"
               aria-label="Open panel settings"
             >
               <Sliders className="w-3.5 h-3.5" />
@@ -215,7 +215,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => navigate("/evaluate")}
-                className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-black text-white hover:bg-neutral-800 text-xs font-semibold cursor-pointer"
+                className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-primary text-primary-foreground hover:bg-blue-600 text-xs font-medium cursor-pointer transition-colors"
               >
                 <span>New Evaluation</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -264,7 +264,7 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-black/10 py-8 text-center text-xs text-black/45 no-print">
+      <footer className="border-t border-border py-8 text-center text-xs text-muted-foreground no-print">
         <p>HireMind — Evidence-Backed Multi-Agent Candidate Evaluation Platform</p>
       </footer>
 

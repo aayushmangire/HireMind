@@ -67,38 +67,38 @@ function DossierInputCard({
 
   return (
     <div
-      className={`p-5 rounded-3xl border transition-all flex flex-col justify-between min-h-[290px] bg-white ${
+      className={`p-5 rounded-lg border transition-all flex flex-col justify-between min-h-[290px] bg-card ${
         isDragging
-          ? "border-black ring-2 ring-black/10"
+          ? "border-primary ring-2 ring-ring/20"
           : hasContent
-          ? "border-emerald-500/45 shadow-sm"
-          : "border-black/10 hover:border-black/25"
+          ? "border-primary/50 shadow-2xs"
+          : "border-border hover:border-primary/40"
       }`}
     >
       <div>
         <div className="flex items-start justify-between gap-2 mb-3">
           <div className="flex items-center gap-2.5">
             <div
-              className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${
-                hasContent ? "bg-emerald-600 text-white" : "bg-zinc-100 text-black/75"
+              className={`w-9 h-9 rounded-md flex items-center justify-center flex-shrink-0 ${
+                hasContent ? "bg-primary text-primary-foreground" : "bg-secondary text-foreground"
               }`}
             >
               <Icon className="w-4 h-4" />
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <h4 className="font-bold text-sm text-[#111111]">{label}</h4>
+                <h4 className="font-semibold text-sm text-foreground">{label}</h4>
                 {required ? (
-                  <span className="text-[10px] font-semibold text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded">
+                  <span className="text-[10px] font-semibold text-destructive bg-red-50 px-1.5 py-0.5 rounded">
                     Required
                   </span>
                 ) : (
-                  <span className="text-[10px] font-medium text-black/50 bg-zinc-100 px-1.5 py-0.5 rounded">
+                  <span className="text-[10px] font-medium text-muted-foreground bg-secondary px-1.5 py-0.5 rounded">
                     Optional
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-black/55 leading-tight mt-0.5">{description}</p>
+              <p className="text-[11px] text-muted-foreground leading-tight mt-0.5">{description}</p>
             </div>
           </div>
 
@@ -107,19 +107,19 @@ function DossierInputCard({
               type="button"
               onClick={onClear}
               aria-label={`Clear ${label}`}
-              className="p-1.5 rounded-full hover:bg-black/5 text-black/55 hover:text-black cursor-pointer"
+              className="p-1.5 rounded-md hover:bg-secondary text-muted-foreground hover:text-foreground cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           )}
         </div>
 
-        <div className="inline-flex items-center p-0.5 bg-zinc-100 rounded-full border border-black/5 text-[11px] font-semibold mb-3">
+        <div className="inline-flex items-center p-0.5 bg-secondary rounded-md border border-border text-[11px] font-medium mb-3">
           <button
             type="button"
             onClick={() => setInputMode("upload")}
-            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full transition-all cursor-pointer ${
-              inputMode === "upload" ? "bg-white text-black shadow-xs" : "text-black/60 hover:text-black"
+            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded transition-all cursor-pointer ${
+              inputMode === "upload" ? "bg-card text-foreground shadow-2xs" : "text-muted-foreground hover:text-foreground"
             }`}
           >
             <Upload className="w-3 h-3" />
@@ -128,8 +128,8 @@ function DossierInputCard({
           <button
             type="button"
             onClick={() => setInputMode("paste")}
-            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full transition-all cursor-pointer ${
-              inputMode === "paste" ? "bg-white text-black shadow-xs" : "text-black/60 hover:text-black"
+            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded transition-all cursor-pointer ${
+              inputMode === "paste" ? "bg-card text-foreground shadow-2xs" : "text-muted-foreground hover:text-foreground"
             }`}
           >
             <ClipboardPaste className="w-3 h-3" />
@@ -159,10 +159,10 @@ function DossierInputCard({
           }}
           onDrop={handleDrop}
           onClick={() => fileInputRef.current?.click()}
-          className={`flex-1 flex flex-col justify-between p-4 rounded-2xl border-2 border-dashed transition-colors cursor-pointer ${
+          className={`flex-1 flex flex-col justify-between p-4 rounded-md border border-dashed transition-colors cursor-pointer ${
             hasContent
-              ? "border-emerald-300 bg-emerald-50/30"
-              : "border-black/15 bg-zinc-50/70 hover:border-black/30 hover:bg-zinc-50"
+              ? "border-primary/40 bg-accent/40"
+              : "border-border bg-secondary/40 hover:border-primary/50 hover:bg-secondary/70"
           }`}
         >
           <input
@@ -181,25 +181,25 @@ function DossierInputCard({
           {hasContent ? (
             <div className="space-y-2 my-auto">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-emerald-900 truncate">
+                <span className="text-xs font-semibold text-foreground truncate">
                   {fileName || "Pasted Text"}
                 </span>
-                <span className="text-[11px] font-semibold text-emerald-700 whitespace-nowrap">
+                <span className="text-[11px] font-semibold text-primary whitespace-nowrap">
                   {wordCount} words
                 </span>
               </div>
-              <p className="text-[11px] text-black/65 line-clamp-4 bg-white/80 p-2.5 rounded-xl border border-black/5">
+              <p className="text-[11px] text-muted-foreground line-clamp-4 bg-card p-2.5 rounded-md border border-border">
                 {textValue.slice(0, 260)}
               </p>
-              <div className="text-[11px] text-black/45">Click or drop another file to replace</div>
+              <div className="text-[11px] text-muted-foreground">Click or drop another file to replace</div>
             </div>
           ) : (
             <div className="m-auto text-center space-y-1.5 py-4">
-              <Upload className="w-5 h-5 text-black/45 mx-auto" />
-              <div className="text-xs font-semibold text-black/75">
+              <Upload className="w-5 h-5 text-muted-foreground mx-auto" />
+              <div className="text-xs font-medium text-foreground">
                 Drop `.pdf`, `.txt`, or `.md` here
               </div>
-              <div className="text-[11px] text-black/45">or click to browse</div>
+              <div className="text-[11px] text-muted-foreground">or click to browse</div>
             </div>
           )}
         </div>
@@ -211,11 +211,11 @@ function DossierInputCard({
             onChange={(e) => onTextChange(e.target.value)}
             placeholder={placeholder}
             rows={7}
-            className="w-full flex-1 p-3 rounded-2xl border border-black/15 bg-zinc-50/60 text-xs text-[#111111] placeholder:text-black/40 focus:outline-none focus:ring-2 focus:ring-black/20 resize-none"
+            className="w-full flex-1 p-3 rounded-md border border-input bg-card text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring resize-none"
           />
-          <div className="mt-1.5 flex items-center justify-between text-[11px] text-black/50">
+          <div className="mt-1.5 flex items-center justify-between text-[11px] text-muted-foreground">
             <span>{hasContent ? `${wordCount} words ready` : "Paste plain text"}</span>
-            {hasContent && <span className="text-emerald-700 font-semibold">Loaded</span>}
+            {hasContent && <span className="text-primary font-medium">Loaded</span>}
           </div>
         </div>
       )}
@@ -340,12 +340,12 @@ export default function EvaluatePage({
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-5 py-8 md:py-10 space-y-8">
+    <div className="max-w-6xl mx-auto px-5 py-8 md:py-10 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
           onClick={onBackHome}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-black/65 hover:text-black cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Overview</span>
@@ -355,7 +355,7 @@ export default function EvaluatePage({
           <button
             type="button"
             onClick={() => onOpenResult(history[0])}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-black/75 hover:text-black cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline cursor-pointer"
           >
             <span>View Latest Evaluated Results</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -364,16 +364,16 @@ export default function EvaluatePage({
       </div>
 
       {/* Submission Card */}
-      <div className="p-6 md:p-10 rounded-3xl bg-white border border-black/10 shadow-sm space-y-7">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-black/10">
+      <div className="p-6 md:p-8 rounded-lg bg-card border border-border shadow-xs space-y-6">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-border">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-black/45">
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Candidate Evaluation Workspace
             </span>
-            <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-[#111111] mt-0.5">
+            <h1 className="text-2xl font-bold tracking-tight text-foreground mt-0.5">
               Submit Candidate Dossier
             </h1>
-            <p className="text-xs text-black/60 mt-1">
+            <p className="text-xs text-muted-foreground mt-1">
               Upload files (.PDF, .TXT, .MD) or switch any card to Paste Text. Results open on a dedicated report page.
             </p>
           </div>
@@ -382,7 +382,7 @@ export default function EvaluatePage({
             <button
               type="button"
               onClick={handleClearAll}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-black/15 hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 text-xs font-semibold text-black/70 transition-colors cursor-pointer self-start md:self-auto"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md border border-border hover:bg-red-50 hover:border-red-200 hover:text-destructive text-xs font-medium text-muted-foreground transition-colors cursor-pointer self-start md:self-auto"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Clear Inputs</span>
@@ -393,8 +393,8 @@ export default function EvaluatePage({
         {/* Candidate Name & Mode */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
           <div>
-            <label htmlFor="candidate-name-input" className="block text-xs font-semibold text-black/75 mb-1.5">
-              Candidate Name <span className="text-black/45 font-normal">(auto-detected from resume if left blank)</span>
+            <label htmlFor="candidate-name-input" className="block text-xs font-medium text-foreground mb-1.5">
+              Candidate Name <span className="text-muted-foreground font-normal">(auto-detected from resume if left blank)</span>
             </label>
             <input
               id="candidate-name-input"
@@ -402,14 +402,14 @@ export default function EvaluatePage({
               value={candidateName}
               onChange={(e) => setCandidateName(e.target.value)}
               placeholder="e.g. Jordan Taylor"
-              className="w-full px-4 py-2.5 rounded-xl border border-black/15 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-black/20"
+              className="w-full px-3.5 py-2 rounded-md border border-input bg-card text-sm focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
 
-          <div className="flex items-center justify-between p-3 rounded-xl bg-zinc-50 border border-black/5 text-xs">
-            <span className="text-black/65">
+          <div className="flex items-center justify-between p-3 rounded-md bg-secondary border border-border text-xs">
+            <span className="text-muted-foreground">
               Active mode:{" "}
-              <strong className="text-[#111111]">
+              <strong className="text-foreground font-semibold">
                 {settings.backendUrl
                   ? `Custom API (${settings.backendUrl})`
                   : "Gemini 4 Panel (Server-Side)"}
@@ -418,7 +418,7 @@ export default function EvaluatePage({
             <button
               type="button"
               onClick={onOpenSettings}
-              className="font-semibold text-black underline underline-offset-2 cursor-pointer"
+              className="font-medium text-primary hover:underline cursor-pointer"
             >
               Configure
             </button>
@@ -502,23 +502,23 @@ export default function EvaluatePage({
         {validationError && (
           <div
             role="alert"
-            className="p-4 rounded-2xl bg-rose-50 border border-rose-200 flex items-center gap-2.5 text-xs font-medium text-rose-800"
+            className="p-3.5 rounded-md bg-red-50 border border-red-200 flex items-center gap-2.5 text-xs font-medium text-destructive"
           >
-            <AlertCircle className="w-4 h-4 flex-shrink-0 text-rose-600" />
+            <AlertCircle className="w-4 h-4 flex-shrink-0" />
             <span>{validationError}</span>
           </div>
         )}
 
-        <div className="pt-4 border-t border-black/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="pt-4 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="text-xs flex items-center gap-2">
             {resumeText.trim() && transcriptText.trim() ? (
-              <span className="inline-flex items-center gap-1.5 text-emerald-700 font-semibold">
+              <span className="inline-flex items-center gap-1.5 text-primary font-medium">
                 <CheckCircle2 className="w-4 h-4" />
                 Dossier ready for {candidateName.trim() || "Candidate"}
               </span>
             ) : (
-              <span className="text-black/55">
-                Provide both a Resume and Interview Transcript to run the 4-agent debate.
+              <span className="text-muted-foreground">
+                Provide both a Resume and Interview Transcript to run the 4-agent evaluation.
               </span>
             )}
           </div>
@@ -527,16 +527,16 @@ export default function EvaluatePage({
             type="button"
             onClick={handleSubmit}
             disabled={isEvaluating}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-black text-white text-sm font-semibold hover:bg-neutral-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-md cursor-pointer"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-xs cursor-pointer"
           >
             {isEvaluating ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Evaluating & Debating...</span>
+                <span>Evaluating Candidate...</span>
               </>
             ) : (
               <>
-                <span>Run 4-Agent Review & Debate</span>
+                <span>Run 4-Agent Evaluation</span>
                 <ArrowRight className="w-4 h-4" />
               </>
             )}
@@ -544,17 +544,17 @@ export default function EvaluatePage({
         </div>
 
         {isEvaluating && (
-          <div className="p-5 rounded-2xl bg-zinc-950 text-white space-y-3">
+          <div className="p-4 rounded-lg bg-accent border border-blue-200 space-y-2.5">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold flex items-center gap-2 text-emerald-300">
-                <Loader2 className="w-4 h-4 animate-spin" />
+              <span className="font-medium flex items-center gap-2 text-accent-foreground">
+                <Loader2 className="w-4 h-4 animate-spin text-primary" />
                 {evaluationStage}
               </span>
-              <span className="font-bold">{evaluationProgress}%</span>
+              <span className="font-semibold text-accent-foreground">{evaluationProgress}%</span>
             </div>
-            <div className="w-full bg-white/10 rounded-full h-2 overflow-hidden">
+            <div className="w-full bg-white rounded-full h-2 overflow-hidden border border-blue-200/70">
               <div
-                className="bg-emerald-400 h-full rounded-full transition-all duration-300"
+                className="bg-primary h-full rounded-full transition-all duration-300"
                 style={{ width: `${evaluationProgress}%` }}
               />
             </div>
@@ -564,11 +564,11 @@ export default function EvaluatePage({
 
       {/* Recent Evaluations History */}
       {history.length > 0 && (
-        <div className="p-6 rounded-3xl bg-white border border-black/10 space-y-4">
+        <div className="p-6 rounded-lg bg-card border border-border space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <History className="w-4 h-4 text-black/70" />
-              <h2 className="text-sm font-bold text-[#111111]">
+              <History className="w-4 h-4 text-muted-foreground" />
+              <h2 className="text-sm font-semibold text-foreground">
                 Recent Evaluations ({history.length})
               </h2>
             </div>
@@ -578,7 +578,7 @@ export default function EvaluatePage({
                 <button
                   type="button"
                   onClick={onOpenCompare}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black text-white text-xs font-semibold hover:bg-neutral-800 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:bg-blue-600 cursor-pointer"
                 >
                   <GitCompare className="w-3.5 h-3.5" />
                   <span>Compare All</span>
@@ -587,7 +587,7 @@ export default function EvaluatePage({
               <button
                 type="button"
                 onClick={onClearHistory}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-black/10 text-xs font-semibold text-black/65 hover:text-rose-700 hover:border-rose-200 cursor-pointer"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md border border-border text-xs font-medium text-muted-foreground hover:text-destructive hover:border-red-200 cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Clear History</span>
@@ -599,13 +599,13 @@ export default function EvaluatePage({
             {history.map((item) => (
               <div
                 key={item.id || item.candidate_profile.name}
-                className="p-4 rounded-2xl bg-zinc-50 border border-black/10 flex items-center justify-between gap-3"
+                className="p-3.5 rounded-md bg-secondary/50 border border-border flex items-center justify-between gap-3"
               >
                 <div className="min-w-0">
-                  <div className="text-xs font-bold text-[#111111] truncate">
+                  <div className="text-xs font-semibold text-foreground truncate">
                     {item.candidate_profile.name}
                   </div>
-                  <div className="text-[11px] text-black/55 mt-0.5">
+                  <div className="text-[11px] text-muted-foreground mt-0.5">
                     {item.final_decision.recommendation.replace(/_/g, " ")} •{" "}
                     {item.final_decision.overall_score}/100
                   </div>
@@ -615,7 +615,7 @@ export default function EvaluatePage({
                   <button
                     type="button"
                     onClick={() => onOpenResult(item)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-black/15 text-[11px] font-semibold hover:bg-black hover:text-white cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-card border border-border text-[11px] font-medium hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors cursor-pointer"
                   >
                     <span>Open</span>
                     <ArrowUpRight className="w-3 h-3" />
@@ -625,7 +625,7 @@ export default function EvaluatePage({
                       type="button"
                       onClick={() => onDeleteHistoryItem(item.id!)}
                       aria-label={`Delete ${item.candidate_profile.name} from history`}
-                      className="p-1.5 rounded-lg text-black/45 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
+                      className="p-1.5 rounded-md text-muted-foreground hover:text-destructive hover:bg-red-50 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>

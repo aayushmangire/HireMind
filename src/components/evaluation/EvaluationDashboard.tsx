@@ -114,7 +114,6 @@ const AGENT_CONFIGS: Record<
     color: string;
     bg: string;
     border: string;
-    accentBar: string;
     voicePitch: number;
     voiceRate: number;
   }
@@ -122,9 +121,8 @@ const AGENT_CONFIGS: Record<
   'Technical Evaluator': {
     icon: Cpu,
     color: 'text-blue-600',
-    bg: 'bg-blue-50',
+    bg: 'bg-accent',
     border: 'border-blue-200',
-    accentBar: 'bg-blue-600',
     voicePitch: 0.9,
     voiceRate: 1.0,
   },
@@ -133,7 +131,6 @@ const AGENT_CONFIGS: Record<
     color: 'text-emerald-600',
     bg: 'bg-emerald-50',
     border: 'border-emerald-200',
-    accentBar: 'bg-emerald-600',
     voicePitch: 1.1,
     voiceRate: 1.04,
   },
@@ -142,16 +139,14 @@ const AGENT_CONFIGS: Record<
     color: 'text-amber-600',
     bg: 'bg-amber-50',
     border: 'border-amber-200',
-    accentBar: 'bg-amber-600',
     voicePitch: 1.0,
     voiceRate: 1.0,
   },
   'Skeptic Analyst': {
     icon: ShieldCheck,
-    color: 'text-rose-600',
-    bg: 'bg-rose-50',
-    border: 'border-rose-200',
-    accentBar: 'bg-rose-600',
+    color: 'text-destructive',
+    bg: 'bg-red-50',
+    border: 'border-red-200',
     voicePitch: 0.85,
     voiceRate: 0.96,
   },
@@ -178,19 +173,19 @@ function getPersonaVoice(name: string) {
 function formatRecommendation(rec?: RecommendationLevel | string) {
   switch (rec) {
     case 'STRONG_HIRE':
-      return { label: 'Strong Hire', color: 'bg-emerald-600 text-white', soft: 'bg-emerald-50 text-emerald-800 border-emerald-200' };
+      return { label: 'Strong Hire', color: 'bg-emerald-600 text-white' };
     case 'HIRE':
-      return { label: 'Hire', color: 'bg-green-600 text-white', soft: 'bg-green-50 text-green-800 border-green-200' };
+      return { label: 'Hire', color: 'bg-primary text-primary-foreground' };
     case 'LEAN_HIRE':
-      return { label: 'Lean Hire', color: 'bg-blue-600 text-white', soft: 'bg-blue-50 text-blue-800 border-blue-200' };
+      return { label: 'Lean Hire', color: 'bg-accent text-accent-foreground border border-blue-200' };
     case 'LEAN_NO_HIRE':
-      return { label: 'Lean No Hire', color: 'bg-amber-600 text-white', soft: 'bg-amber-50 text-amber-800 border-amber-200' };
+      return { label: 'Lean No Hire', color: 'bg-amber-500 text-white' };
     case 'NO_HIRE':
-      return { label: 'No Hire', color: 'bg-rose-600 text-white', soft: 'bg-rose-50 text-rose-800 border-rose-200' };
+      return { label: 'No Hire', color: 'bg-destructive text-destructive-foreground' };
     case 'STRONG_NO_HIRE':
-      return { label: 'Strong No Hire', color: 'bg-red-700 text-white', soft: 'bg-red-50 text-red-900 border-red-200' };
+      return { label: 'Strong No Hire', color: 'bg-red-700 text-white' };
     default:
-      return { label: String(rec || 'Pending').replace(/_/g, ' '), color: 'bg-zinc-800 text-white', soft: 'bg-zinc-100 text-zinc-800 border-zinc-200' };
+      return { label: String(rec || 'Pending').replace(/_/g, ' '), color: 'bg-secondary text-foreground' };
   }
 }
 
@@ -206,7 +201,6 @@ export default function EvaluationDashboard({
   const [hiringLens, setHiringLens] = useState<HiringLensKey>('balanced');
   const [copiedQuestions, setCopiedQuestions] = useState(false);
 
-  // Voice playback state
   const [isPlayingVoice, setIsPlayingVoice] = useState(false);
   const [isLoadingAudio, setIsLoadingAudio] = useState(false);
   const [currentMessageIndex, setCurrentMessageIndex] = useState<number | null>(null);
@@ -219,6 +213,7 @@ export default function EvaluationDashboard({
   useEffect(() => {
     setActiveTab(defaultTab);
     setSelectedAgentIndex(0);
+    setHiringLens('balanced');
     stopVoice();
   }, [result.id, defaultTab]);
 
@@ -370,62 +365,61 @@ export default function EvaluationDashboard({
   return (
     <div className="w-full max-w-6xl mx-auto space-y-6">
       {/* Executive Scorecard Header */}
-      <div className="p-6 md:p-8 rounded-3xl bg-white border border-black/10 shadow-sm">
+      <div className="p-6 md:p-8 rounded-lg bg-card border border-border shadow-xs">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <span className={`px-3 py-1 rounded-full text-xs font-bold tracking-wide ${finalRec.color}`}>
+              <span className={`px-2.5 py-1 rounded-md text-xs font-semibold tracking-wide ${finalRec.color}`}>
                 {finalRec.label}
               </span>
-              <span className="px-2.5 py-1 rounded-full bg-zinc-100 text-zinc-700 text-[11px] font-semibold">
+              <span className="px-2.5 py-1 rounded-md bg-accent text-accent-foreground text-[11px] font-medium">
                 {result.evaluation_mode === 'llm' ? 'Gemini AI Panel' : 'Document Signal Fallback'}
               </span>
               {result.evaluated_at && (
-                <span className="text-xs text-black/45">
+                <span className="text-xs text-muted-foreground">
                   {new Date(result.evaluated_at).toLocaleString()}
                 </span>
               )}
             </div>
 
-            <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight text-[#111111]">
+            <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
               {result.candidate_profile.name}
             </h2>
-            <p className="text-xs md:text-sm text-black/65 max-w-2xl">
+            <p className="text-xs md:text-sm text-muted-foreground max-w-2xl">
               {result.final_decision?.summary}
             </p>
           </div>
 
-          {/* Key Metrics & Actions */}
           <div className="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end gap-4">
-            <div className="flex items-center gap-5 px-5 py-3 rounded-2xl bg-zinc-50 border border-black/5">
+            <div className="flex items-center gap-5 px-5 py-3 rounded-lg bg-secondary border border-border">
               <div>
-                <div className="text-[11px] font-medium text-black/50">Weighted Score</div>
-                <div className="text-2xl font-extrabold text-[#111111]">
+                <div className="text-[11px] font-medium text-muted-foreground">Weighted Score</div>
+                <div className="text-2xl font-bold text-foreground">
                   {overallScore}
-                  <span className="text-xs font-normal text-black/45"> / 100</span>
+                  <span className="text-xs font-normal text-muted-foreground"> / 100</span>
                 </div>
               </div>
-              <div className="h-8 w-px bg-black/10" />
+              <div className="h-8 w-px bg-border" />
               <div>
-                <div className="text-[11px] font-medium text-black/50">Confidence</div>
-                <div className="text-2xl font-extrabold text-emerald-700">{overallConf}%</div>
+                <div className="text-[11px] font-medium text-muted-foreground">Confidence</div>
+                <div className="text-2xl font-bold text-primary">{overallConf}%</div>
               </div>
-              <div className="h-8 w-px bg-black/10" />
+              <div className="h-8 w-px bg-border" />
               <div>
-                <div className="text-[11px] font-medium text-black/50">Rounds</div>
-                <div className="text-2xl font-extrabold text-[#111111]">
+                <div className="text-[11px] font-medium text-muted-foreground">Chapters</div>
+                <div className="text-2xl font-bold text-foreground">
                   {(result.debate_rounds || []).length}
                 </div>
               </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2 no-print">
-              <div className="inline-flex items-center p-1 bg-zinc-100 rounded-full border border-black/5 text-xs font-semibold">
+              <div className="inline-flex items-center p-1 bg-secondary rounded-md border border-border text-xs font-medium">
                 <button
                   type="button"
                   onClick={() => setViewMode('tabbed')}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all cursor-pointer ${
-                    viewMode === 'tabbed' ? 'bg-black text-white' : 'text-zinc-600 hover:text-black'
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded transition-all cursor-pointer ${
+                    viewMode === 'tabbed' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
                   }`}
                 >
                   <Layers className="w-3.5 h-3.5" />
@@ -434,8 +428,8 @@ export default function EvaluationDashboard({
                 <button
                   type="button"
                   onClick={() => setViewMode('all')}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all cursor-pointer ${
-                    viewMode === 'all' ? 'bg-black text-white' : 'text-zinc-600 hover:text-black'
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded transition-all cursor-pointer ${
+                    viewMode === 'all' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
                   }`}
                 >
                   <LayoutList className="w-3.5 h-3.5" />
@@ -446,7 +440,7 @@ export default function EvaluationDashboard({
               <button
                 type="button"
                 onClick={() => downloadEvaluationMarkdown(result)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-black/10 bg-white hover:bg-zinc-50 text-xs font-semibold text-black cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-border bg-card hover:bg-secondary text-xs font-medium text-foreground cursor-pointer"
                 title="Download Markdown Report"
               >
                 <Download className="w-3.5 h-3.5" />
@@ -456,7 +450,7 @@ export default function EvaluationDashboard({
               <button
                 type="button"
                 onClick={() => downloadEvaluationJson(result)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-black/10 bg-white hover:bg-zinc-50 text-xs font-semibold text-black cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-border bg-card hover:bg-secondary text-xs font-medium text-foreground cursor-pointer"
                 title="Download JSON Data"
               >
                 <Download className="w-3.5 h-3.5" />
@@ -466,7 +460,7 @@ export default function EvaluationDashboard({
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-black/10 bg-white hover:bg-zinc-50 text-xs font-semibold text-black cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-border bg-card hover:bg-secondary text-xs font-medium text-foreground cursor-pointer"
                 title="Print or Save PDF"
               >
                 <Printer className="w-3.5 h-3.5" />
@@ -476,7 +470,7 @@ export default function EvaluationDashboard({
               <button
                 type="button"
                 onClick={onReset}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-black text-white hover:bg-neutral-800 text-xs font-semibold cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-primary text-primary-foreground hover:bg-blue-600 text-xs font-medium cursor-pointer transition-colors"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>New Evaluation</span>
@@ -491,7 +485,7 @@ export default function EvaluationDashboard({
         <div
           role="tablist"
           aria-label="Evaluation report sections"
-          className="grid grid-cols-2 md:grid-cols-4 gap-2 p-1.5 rounded-2xl bg-zinc-100 border border-black/5 no-print"
+          className="grid grid-cols-2 md:grid-cols-4 gap-1.5 p-1 rounded-lg bg-secondary border border-border no-print"
         >
           {tabs.map((tab) => {
             const Icon = tab.icon;
@@ -503,10 +497,10 @@ export default function EvaluationDashboard({
                 aria-selected={isActive}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                className={`flex items-center justify-center gap-2 py-2 px-3 rounded-md text-xs font-medium transition-all cursor-pointer ${
                   isActive
-                    ? 'bg-white text-[#111111] shadow-sm border border-black/5'
-                    : 'text-black/60 hover:text-black'
+                    ? 'bg-card text-primary shadow-2xs border border-border'
+                    : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
                 <Icon className="w-4 h-4" />
@@ -523,37 +517,36 @@ export default function EvaluationDashboard({
       {(viewMode === 'all' || activeTab === 'profile') && (
         <section className="space-y-6">
           {viewMode === 'all' && (
-            <div className="flex items-center gap-2 pb-2 border-b border-black/10">
-              <FileText className="w-5 h-5" />
-              <h3 className="text-lg font-bold">1. Candidate Dossier & Extracted Evidence</h3>
+            <div className="flex items-center gap-2 pb-2 border-b border-border">
+              <FileText className="w-5 h-5 text-primary" />
+              <h3 className="text-lg font-semibold">1. Candidate Dossier & Extracted Evidence</h3>
             </div>
           )}
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Contact & Skills */}
-            <div className="p-6 rounded-3xl bg-white border border-black/10 shadow-sm space-y-5">
+            <div className="p-6 rounded-lg bg-card border border-border shadow-xs space-y-5">
               <div>
-                <h4 className="text-xs font-bold uppercase tracking-wider text-black/45 mb-2">
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
                   Parsed Identity
                 </h4>
-                <div className="text-base font-bold text-[#111111]">
+                <div className="text-base font-semibold text-foreground">
                   {result.candidate_profile.name}
                 </div>
                 {result.candidate_profile.email && (
-                  <div className="text-xs text-black/65 mt-1">{result.candidate_profile.email}</div>
+                  <div className="text-xs text-muted-foreground mt-1">{result.candidate_profile.email}</div>
                 )}
                 {result.candidate_profile.phone && (
-                  <div className="text-xs text-black/65">{result.candidate_profile.phone}</div>
+                  <div className="text-xs text-muted-foreground">{result.candidate_profile.phone}</div>
                 )}
                 {!result.candidate_profile.email && !result.candidate_profile.phone && (
-                  <div className="text-xs text-black/45 mt-1">
+                  <div className="text-xs text-muted-foreground mt-1">
                     No email or phone extracted from document text.
                   </div>
                 )}
               </div>
 
               <div>
-                <h4 className="text-xs font-bold uppercase tracking-wider text-black/45 mb-2.5">
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2.5">
                   Detected Skills ({result.candidate_profile.skills.length})
                 </h4>
                 {result.candidate_profile.skills.length > 0 ? (
@@ -562,12 +555,12 @@ export default function EvaluationDashboard({
                       <span
                         key={skill.name + idx}
                         title={`Source: ${skill.source} | Proficiency: ${skill.proficiency}`}
-                        className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border ${
+                        className={`px-2.5 py-1 rounded-md text-[11px] font-medium border ${
                           skill.source === 'both'
                             ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                             : skill.source === 'transcript'
-                            ? 'bg-blue-50 text-blue-800 border-blue-200'
-                            : 'bg-zinc-100 text-zinc-700 border-zinc-200'
+                            ? 'bg-accent text-accent-foreground border-blue-200'
+                            : 'bg-secondary text-secondary-foreground border-border'
                         }`}
                       >
                         {skill.name}
@@ -576,60 +569,59 @@ export default function EvaluationDashboard({
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-black/50">
+                  <p className="text-xs text-muted-foreground">
                     No standardized skills detected in the uploaded documents.
                   </p>
                 )}
-                <p className="text-[11px] text-black/45 mt-2.5">
+                <p className="text-[11px] text-muted-foreground mt-2.5">
                   Green (✓) = corroborated in both resume and interview transcript.
                 </p>
               </div>
 
               <div>
-                <h4 className="text-xs font-bold uppercase tracking-wider text-black/45 mb-2 flex items-center gap-1.5">
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2 flex items-center gap-1.5">
                   <GraduationCap className="w-3.5 h-3.5" />
                   Education
                 </h4>
                 {result.candidate_profile.education.length > 0 ? (
                   <ul className="space-y-2">
                     {result.candidate_profile.education.map((edu, idx) => (
-                      <li key={idx} className="text-xs text-black/80">
-                        <div className="font-semibold">{edu.degree}</div>
-                        <div className="text-black/55">
+                      <li key={idx} className="text-xs text-foreground">
+                        <div className="font-medium">{edu.degree}</div>
+                        <div className="text-muted-foreground">
                           {edu.institution} {edu.year ? `(${edu.year})` : ''}
                         </div>
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-xs text-black/45">No formal degree line detected in resume.</p>
+                  <p className="text-xs text-muted-foreground">No formal degree line detected in resume.</p>
                 )}
               </div>
             </div>
 
-            {/* Experience, Claims, Transcript Highlights */}
             <div className="lg:col-span-2 space-y-6">
-              <div className="p-6 rounded-3xl bg-white border border-black/10 shadow-sm">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-black/45 mb-3 flex items-center gap-1.5">
+              <div className="p-6 rounded-lg bg-card border border-border shadow-xs">
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3 flex items-center gap-1.5">
                   <Briefcase className="w-3.5 h-3.5" />
                   Parsed Experience
                 </h4>
                 {result.candidate_profile.experience.length > 0 ? (
-                  <div className="space-y-4">
+                  <div className="space-y-3">
                     {result.candidate_profile.experience.map((exp, idx) => (
-                      <div key={idx} className="p-4 rounded-2xl bg-zinc-50 border border-black/5">
+                      <div key={idx} className="p-4 rounded-md bg-secondary/50 border border-border">
                         <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
-                          <span className="font-bold text-sm text-[#111111]">{exp.role}</span>
+                          <span className="font-semibold text-sm text-foreground">{exp.role}</span>
                           {exp.duration && (
-                            <span className="text-[11px] font-medium text-black/55">{exp.duration}</span>
+                            <span className="text-[11px] font-medium text-muted-foreground">{exp.duration}</span>
                           )}
                         </div>
-                        <div className="text-xs text-black/60 mb-2">{exp.company}</div>
+                        <div className="text-xs text-muted-foreground mb-2">{exp.company}</div>
                         {exp.key_achievements.length > 0 && (
                           <ul className="space-y-1">
                             {exp.key_achievements.slice(0, 4).map((ach, j) => (
-                              <li key={j} className="text-xs text-black/75 flex items-start gap-2">
-                                <span className="w-1 h-1 rounded-full bg-black/40 mt-1.5 flex-shrink-0" />
+                              <li key={j} className="text-xs text-foreground/85 flex items-start gap-2">
+                                <span className="w-1 h-1 rounded-full bg-primary mt-1.5 flex-shrink-0" />
                                 <span>{ach}</span>
                               </li>
                             ))}
@@ -639,41 +631,41 @@ export default function EvaluationDashboard({
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-black/50">
+                  <p className="text-xs text-muted-foreground">
                     No structured experience section headers detected—evaluation relied on full-text resume and transcript analysis.
                   </p>
                 )}
               </div>
 
-              <div className="p-6 rounded-3xl bg-white border border-black/10 shadow-sm space-y-4">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-black/45">
+              <div className="p-6 rounded-lg bg-card border border-border shadow-xs space-y-4">
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Extracted Claims & Transcript Excerpts
                 </h4>
                 {result.candidate_profile.claims.length > 0 ? (
                   <div className="space-y-3">
                     {result.candidate_profile.claims.map((claim, idx) => (
-                      <div key={idx} className="p-4 rounded-2xl bg-slate-50 border border-slate-200/70">
+                      <div key={idx} className="p-4 rounded-md bg-secondary/40 border border-border">
                         <div className="flex items-center justify-between gap-2 mb-1">
-                          <span className="text-xs font-bold text-slate-900">{claim.claim}</span>
-                          <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600">
+                          <span className="text-xs font-semibold text-foreground">{claim.claim}</span>
+                          <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded bg-card border border-border text-muted-foreground">
                             {claim.source}
                           </span>
                         </div>
-                        <p className="text-xs text-slate-700 italic">{claim.quote}</p>
+                        <p className="text-xs text-muted-foreground italic">{claim.quote}</p>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-black/50">No direct evidence quotes extracted.</p>
+                  <p className="text-xs text-muted-foreground">No direct evidence quotes extracted.</p>
                 )}
 
                 {result.candidate_profile.transcript_highlights.length > 0 && (
-                  <div className="pt-3 border-t border-black/5 space-y-2.5">
-                    <h5 className="text-xs font-semibold text-black/65">Transcript Highlights</h5>
+                  <div className="pt-3 border-t border-border space-y-2.5">
+                    <h5 className="text-xs font-semibold text-muted-foreground">Transcript Highlights</h5>
                     {result.candidate_profile.transcript_highlights.map((item, idx) => (
-                      <div key={idx} className="p-3.5 rounded-xl bg-zinc-50 border border-black/5 text-xs">
-                        <div className="font-semibold text-[#111111] mb-1">{item.question}</div>
-                        <p className="text-black/70">{item.answer_summary}</p>
+                      <div key={idx} className="p-3.5 rounded-md bg-secondary/40 border border-border text-xs">
+                        <div className="font-semibold text-foreground mb-1">{item.question}</div>
+                        <p className="text-muted-foreground">{item.answer_summary}</p>
                       </div>
                     ))}
                   </div>
@@ -683,11 +675,11 @@ export default function EvaluationDashboard({
           </div>
 
           {viewMode === 'tabbed' && (
-            <div className="pt-4 flex justify-end no-print">
+            <div className="pt-2 flex justify-end no-print">
               <button
                 type="button"
                 onClick={() => setActiveTab('agents')}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-black text-white text-xs font-semibold hover:bg-neutral-800 cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:bg-blue-600 cursor-pointer"
               >
                 <span>Next: 4-Agent Panel</span>
                 <ChevronRight className="w-4 h-4" />
@@ -703,9 +695,9 @@ export default function EvaluationDashboard({
       {(viewMode === 'all' || activeTab === 'agents') && (
         <section className="space-y-6">
           {viewMode === 'all' && (
-            <div className="flex items-center gap-2 pb-2 border-b border-black/10">
-              <UserCheck className="w-5 h-5" />
-              <h3 className="text-lg font-bold">2. 4 Independent Persona Evaluations</h3>
+            <div className="flex items-center gap-2 pb-2 border-b border-border">
+              <UserCheck className="w-5 h-5 text-primary" />
+              <h3 className="text-lg font-semibold">2. 4 Independent Persona Evaluations</h3>
             </div>
           )}
 
@@ -721,21 +713,21 @@ export default function EvaluationDashboard({
                   key={name + idx}
                   type="button"
                   onClick={() => setSelectedAgentIndex(idx)}
-                  className={`p-4 rounded-2xl text-left border transition-all cursor-pointer ${
+                  className={`p-4 rounded-lg text-left border transition-all cursor-pointer ${
                     selected
-                      ? `bg-white ${cfg.border} ring-2 ring-black/10 shadow-md`
-                      : 'bg-white border-black/10 hover:border-black/25'
+                      ? 'bg-card border-primary ring-2 ring-ring/20 shadow-xs'
+                      : 'bg-card border-border hover:border-primary/40'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-2">
-                    <div className={`w-8 h-8 rounded-xl ${cfg.bg} ${cfg.color} flex items-center justify-center`}>
+                    <div className={`w-8 h-8 rounded-md ${cfg.bg} ${cfg.color} flex items-center justify-center`}>
                       <Icon className="w-4 h-4" />
                     </div>
-                    <span className="text-lg font-extrabold text-[#111111]">{agent.score}</span>
+                    <span className="text-lg font-bold text-foreground">{agent.score}</span>
                   </div>
-                  <div className="text-xs font-bold text-[#111111] truncate">{name}</div>
+                  <div className="text-xs font-semibold text-foreground truncate">{name}</div>
                   <div className="mt-1.5">
-                    <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold ${rec.color}`}>
+                    <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-semibold ${rec.color}`}>
                       {rec.label}
                     </span>
                   </div>
@@ -758,46 +750,46 @@ export default function EvaluationDashboard({
             );
 
             return (
-              <div className="p-6 md:p-8 rounded-3xl bg-white border border-black/10 shadow-sm space-y-6">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-black/5">
+              <div className="p-6 md:p-8 rounded-lg bg-card border border-border shadow-xs space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-border">
                   <div className="flex items-center gap-4">
-                    <div className={`w-12 h-12 rounded-2xl ${cfg.bg} ${cfg.color} flex items-center justify-center`}>
-                      <Icon className="w-6 h-6" />
+                    <div className={`w-11 h-11 rounded-lg ${cfg.bg} ${cfg.color} flex items-center justify-center`}>
+                      <Icon className="w-5 h-5" />
                     </div>
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <h4 className="text-xl font-bold text-[#111111]">{name}</h4>
-                        <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${rec.color}`}>
+                        <h4 className="text-lg font-semibold text-foreground">{name}</h4>
+                        <span className={`px-2 py-0.5 rounded text-[11px] font-semibold ${rec.color}`}>
                           {rec.label}
                         </span>
                       </div>
-                      <p className="text-xs text-black/55 mt-0.5">{selectedAgent.role}</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">{selectedAgent.role}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-6">
                     <div>
-                      <span className="text-[11px] text-black/45 block">Score</span>
-                      <span className="text-2xl font-extrabold">{selectedAgent.score} / 100</span>
+                      <span className="text-[11px] text-muted-foreground block">Score</span>
+                      <span className="text-2xl font-bold text-foreground">{selectedAgent.score} / 100</span>
                     </div>
                     <div>
-                      <span className="text-[11px] text-black/45 block">Confidence</span>
-                      <span className="text-2xl font-extrabold text-emerald-700">{confPct}%</span>
+                      <span className="text-[11px] text-muted-foreground block">Confidence</span>
+                      <span className="text-2xl font-bold text-primary">{confPct}%</span>
                     </div>
                   </div>
                 </div>
 
                 <div>
-                  <h5 className="text-xs font-bold uppercase tracking-wider text-black/45 mb-2">
+                  <h5 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
                     Evaluator Rationale
                   </h5>
-                  <p className="text-xs md:text-sm text-black/80 leading-relaxed bg-zinc-50 p-4 rounded-2xl border border-black/5">
+                  <p className="text-xs md:text-sm text-foreground/90 leading-relaxed bg-secondary/50 p-4 rounded-md border border-border">
                     {selectedAgent.reasoning}
                   </p>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-100">
-                    <h5 className="text-xs font-bold text-emerald-800 uppercase tracking-wider mb-2">
+                  <div className="p-4 rounded-md bg-emerald-50/70 border border-emerald-200">
+                    <h5 className="text-xs font-semibold text-emerald-800 uppercase tracking-wider mb-2">
                       Key Strengths
                     </h5>
                     <ul className="space-y-2">
@@ -810,14 +802,14 @@ export default function EvaluationDashboard({
                     </ul>
                   </div>
 
-                  <div className="p-4 rounded-2xl bg-rose-50/60 border border-rose-100">
-                    <h5 className="text-xs font-bold text-rose-800 uppercase tracking-wider mb-2">
+                  <div className="p-4 rounded-md bg-red-50/70 border border-red-200">
+                    <h5 className="text-xs font-semibold text-destructive uppercase tracking-wider mb-2">
                       Flagged Risks & Gaps
                     </h5>
                     <ul className="space-y-2">
                       {(selectedAgent.red_flags || []).map((flag: string, i: number) => (
-                        <li key={i} className="text-xs text-rose-950 flex items-start gap-2">
-                          <AlertTriangle className="w-3.5 h-3.5 text-rose-600 mt-0.5 flex-shrink-0" />
+                        <li key={i} className="text-xs text-red-950 flex items-start gap-2">
+                          <AlertTriangle className="w-3.5 h-3.5 text-destructive mt-0.5 flex-shrink-0" />
                           <span>{flag}</span>
                         </li>
                       ))}
@@ -826,19 +818,19 @@ export default function EvaluationDashboard({
                 </div>
 
                 <div>
-                  <h5 className="text-xs font-bold uppercase tracking-wider text-black/45 mb-2.5">
+                  <h5 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2.5">
                     Supporting Evidence Citations
                   </h5>
                   <div className="space-y-2.5">
                     {(selectedAgent.evidence || []).map((ev: any, i: number) => (
-                      <div key={i} className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-                        <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                      <div key={i} className="p-4 rounded-md bg-secondary/40 border border-border">
+                        <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-1">
                           Source: {ev.source}
                         </div>
-                        <blockquote className="text-xs font-mono text-slate-900 italic border-l-2 border-slate-400 pl-3 mb-1.5">
+                        <blockquote className="text-xs font-mono text-foreground italic border-l-2 border-primary pl-3 mb-1.5">
                           {ev.fact_or_quote}
                         </blockquote>
-                        <p className="text-xs text-slate-600">{ev.relevance}</p>
+                        <p className="text-xs text-muted-foreground">{ev.relevance}</p>
                       </div>
                     ))}
                   </div>
@@ -848,11 +840,11 @@ export default function EvaluationDashboard({
           })()}
 
           {viewMode === 'tabbed' && (
-            <div className="pt-4 flex items-center justify-between no-print">
+            <div className="pt-2 flex items-center justify-between no-print">
               <button
                 type="button"
                 onClick={() => setActiveTab('profile')}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-black/15 text-xs font-semibold text-black/75 hover:bg-black/5 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md border border-border text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-secondary cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Candidate Dossier</span>
@@ -860,7 +852,7 @@ export default function EvaluationDashboard({
               <button
                 type="button"
                 onClick={() => setActiveTab('debate')}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-black text-white text-xs font-semibold hover:bg-neutral-800 cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:bg-blue-600 cursor-pointer"
               >
                 <span>Next: Decision Guide & Voice</span>
                 <ChevronRight className="w-4 h-4" />
@@ -896,37 +888,36 @@ export default function EvaluationDashboard({
         return (
           <section className="space-y-6">
             {viewMode === 'all' && (
-              <div className="flex items-center gap-2 pb-2 border-b border-black/10">
-                <Compass className="w-5 h-5" />
-                <h3 className="text-lg font-bold">3. Hiring Decision Guide & Audio Briefing</h3>
+              <div className="flex items-center gap-2 pb-2 border-b border-border">
+                <Compass className="w-5 h-5 text-primary" />
+                <h3 className="text-lg font-semibold">3. Hiring Decision Guide & Audio Briefing</h3>
               </div>
             )}
 
-            {/* Bottom-Line Hiring Counsel + Priority Stress-Tester */}
-            <div className="p-6 md:p-8 rounded-3xl bg-white border border-black/10 shadow-sm space-y-6">
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-black/10">
+            <div className="p-6 md:p-8 rounded-lg bg-card border border-border shadow-xs space-y-6">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-border">
                 <div className="space-y-1.5 max-w-2xl">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-black/45">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">
                     Panel Counsel for Your Hiring Choice
                   </span>
-                  <h4 className="text-lg md:text-xl font-extrabold text-[#111111]">
+                  <h4 className="text-lg md:text-xl font-bold text-foreground">
                     Should you employ {result.candidate_profile.name}?
                   </h4>
-                  <p className="text-xs md:text-sm text-black/75 leading-relaxed">
+                  <p className="text-xs md:text-sm text-muted-foreground leading-relaxed">
                     {guidance?.bottom_line || result.final_decision?.summary}
                   </p>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-zinc-50 border border-black/10 min-w-[220px]">
-                  <div className="text-[11px] font-semibold text-black/50 mb-1">
+                <div className="p-4 rounded-md bg-secondary border border-border min-w-[220px]">
+                  <div className="text-[11px] font-medium text-muted-foreground mb-1">
                     {HIRING_LENSES[hiringLens].label} Verdict
                   </div>
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-2xl font-extrabold text-[#111111]">
+                    <span className="text-2xl font-bold text-foreground">
                       {simulatedScore}
-                      <span className="text-xs font-normal text-black/45"> / 100</span>
+                      <span className="text-xs font-normal text-muted-foreground"> / 100</span>
                     </span>
-                    <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${simulatedRec.color}`}>
+                    <span className={`px-2.5 py-1 rounded text-[11px] font-semibold ${simulatedRec.color}`}>
                       {simulatedRec.label}
                     </span>
                   </div>
@@ -936,10 +927,10 @@ export default function EvaluationDashboard({
               {/* Interactive Hiring Priority Switcher */}
               <div className="space-y-2.5 no-print">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-[#111111]">
+                  <span className="text-xs font-semibold text-foreground">
                     Test this decision against what matters most for this seat:
                   </span>
-                  <span className="text-[11px] text-black/55">
+                  <span className="text-[11px] text-muted-foreground">
                     {HIRING_LENSES[hiringLens].subtitle}
                   </span>
                 </div>
@@ -951,10 +942,10 @@ export default function EvaluationDashboard({
                         key={key}
                         type="button"
                         onClick={() => setHiringLens(key)}
-                        className={`px-3.5 py-2.5 rounded-xl text-xs font-semibold border text-left transition-all cursor-pointer ${
+                        className={`px-3.5 py-2 rounded-md text-xs font-medium border text-left transition-all cursor-pointer ${
                           active
-                            ? 'bg-black text-white border-black shadow-xs'
-                            : 'bg-zinc-50 text-black/75 border-black/10 hover:border-black/30'
+                            ? 'bg-primary text-primary-foreground border-primary shadow-2xs'
+                            : 'bg-secondary/60 text-foreground border-border hover:border-primary/40'
                         }`}
                       >
                         {HIRING_LENSES[key].label}
@@ -964,11 +955,10 @@ export default function EvaluationDashboard({
                 </div>
               </div>
 
-              {/* Hire If vs Pass If */}
               {guidance && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="p-5 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 space-y-2.5">
-                    <h5 className="text-xs font-bold uppercase tracking-wider text-emerald-900 flex items-center gap-1.5">
+                  <div className="p-5 rounded-md bg-emerald-50/70 border border-emerald-200 space-y-2.5">
+                    <h5 className="text-xs font-semibold uppercase tracking-wider text-emerald-900 flex items-center gap-1.5">
                       <ThumbsUp className="w-4 h-4 text-emerald-700" />
                       Employ This Person If…
                     </h5>
@@ -982,15 +972,15 @@ export default function EvaluationDashboard({
                     </ul>
                   </div>
 
-                  <div className="p-5 rounded-2xl bg-rose-50/60 border border-rose-200/80 space-y-2.5">
-                    <h5 className="text-xs font-bold uppercase tracking-wider text-rose-900 flex items-center gap-1.5">
-                      <ThumbsDown className="w-4 h-4 text-rose-700" />
+                  <div className="p-5 rounded-md bg-red-50/70 border border-red-200 space-y-2.5">
+                    <h5 className="text-xs font-semibold uppercase tracking-wider text-destructive flex items-center gap-1.5">
+                      <ThumbsDown className="w-4 h-4 text-destructive" />
                       Pass or Hold Off If…
                     </h5>
                     <ul className="space-y-2">
                       {guidance.pass_if.map((item, idx) => (
-                        <li key={idx} className="text-xs text-rose-950 flex items-start gap-2">
-                          <AlertTriangle className="w-3.5 h-3.5 text-rose-600 mt-0.5 flex-shrink-0" />
+                        <li key={idx} className="text-xs text-red-950 flex items-start gap-2">
+                          <AlertTriangle className="w-3.5 h-3.5 text-destructive mt-0.5 flex-shrink-0" />
                           <span>{item}</span>
                         </li>
                       ))}
@@ -999,33 +989,32 @@ export default function EvaluationDashboard({
                 </div>
               )}
 
-              {/* Pre-Offer Checks & First 90 Days */}
               {guidance && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="p-5 rounded-2xl bg-zinc-50 border border-black/10 space-y-2.5">
-                    <h5 className="text-xs font-bold uppercase tracking-wider text-black/70 flex items-center gap-1.5">
-                      <ClipboardCheck className="w-4 h-4" />
+                  <div className="p-5 rounded-md bg-secondary/50 border border-border space-y-2.5">
+                    <h5 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                      <ClipboardCheck className="w-4 h-4 text-primary" />
                       Verify Before Extending an Offer
                     </h5>
                     <ul className="space-y-2">
                       {guidance.conditions_before_offer.map((item, idx) => (
-                        <li key={idx} className="text-xs text-black/80 flex items-start gap-2">
-                          <span className="font-bold text-black/45">{idx + 1}.</span>
+                        <li key={idx} className="text-xs text-foreground/85 flex items-start gap-2">
+                          <span className="font-semibold text-primary">{idx + 1}.</span>
                           <span>{item}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
 
-                  <div className="p-5 rounded-2xl bg-zinc-50 border border-black/10 space-y-2.5">
-                    <h5 className="text-xs font-bold uppercase tracking-wider text-black/70 flex items-center gap-1.5">
-                      <CalendarClock className="w-4 h-4" />
+                  <div className="p-5 rounded-md bg-secondary/50 border border-border space-y-2.5">
+                    <h5 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                      <CalendarClock className="w-4 h-4 text-primary" />
                       If You Hire Them: First 90 Days Plan
                     </h5>
                     <ul className="space-y-2">
                       {guidance.first_90_days_focus.map((item, idx) => (
-                        <li key={idx} className="text-xs text-black/80 flex items-start gap-2">
-                          <span className="w-1.5 h-1.5 rounded-full bg-black/50 mt-1.5 flex-shrink-0" />
+                        <li key={idx} className="text-xs text-foreground/85 flex items-start gap-2">
+                          <span className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 flex-shrink-0" />
                           <span>{item}</span>
                         </li>
                       ))}
@@ -1036,25 +1025,25 @@ export default function EvaluationDashboard({
             </div>
 
             {/* Voice Advisor Briefing Controller */}
-            <div className="p-5 rounded-3xl bg-zinc-950 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
+            <div className="p-5 rounded-lg bg-accent border border-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
               <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center">
+                <div className="w-10 h-10 rounded-md bg-primary text-primary-foreground flex items-center justify-center">
                   {isLoadingAudio ? (
-                    <Loader2 className="w-5 h-5 animate-spin text-cyan-300" />
+                    <Loader2 className="w-5 h-5 animate-spin" />
                   ) : isPlayingVoice ? (
-                    <Radio className="w-5 h-5 text-emerald-400 animate-pulse" />
+                    <Radio className="w-5 h-5 animate-pulse" />
                   ) : (
-                    <Volume2 className="w-5 h-5 text-white/80" />
+                    <Volume2 className="w-5 h-5" />
                   )}
                 </div>
                 <div>
-                  <div className="text-sm font-bold flex items-center gap-2">
+                  <div className="text-sm font-semibold text-foreground flex items-center gap-2">
                     <span>Audio Decision Briefing</span>
-                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-white/80">
+                    <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-card border border-blue-200 text-accent-foreground">
                       {elevenLabsEnabled ? 'ElevenLabs + Web Speech' : 'Web Speech API'}
                     </span>
                   </div>
-                  <p className="text-xs text-white/60">
+                  <p className="text-xs text-accent-foreground/85">
                     {currentMessageIndex !== null
                       ? `Briefing ${currentMessageIndex + 1} of ${allDebateMessages.length}: ${allDebateMessages[currentMessageIndex]?.agent_name}`
                       : 'Hear each evaluator advise you directly on hiring, risks, pre-offer checks, and onboarding.'}
@@ -1070,18 +1059,18 @@ export default function EvaluationDashboard({
                   id="voice-speed"
                   value={voiceSpeed}
                   onChange={(e) => setVoiceSpeed(Number(e.target.value))}
-                  className="px-3 py-2 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-white cursor-pointer"
+                  className="px-3 py-1.5 rounded-md bg-card border border-border text-xs font-medium text-foreground cursor-pointer"
                 >
-                  <option value={0.85} className="text-black">0.85x</option>
-                  <option value={1.0} className="text-black">1.0x</option>
-                  <option value={1.25} className="text-black">1.25x</option>
-                  <option value={1.5} className="text-black">1.5x</option>
+                  <option value={0.85}>0.85x</option>
+                  <option value={1.0}>1.0x</option>
+                  <option value={1.25}>1.25x</option>
+                  <option value={1.5}>1.5x</option>
                 </select>
 
                 <button
                   type="button"
                   onClick={toggleVoicePlayback}
-                  className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white text-black text-xs font-bold hover:bg-zinc-200 cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-1.5 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:bg-blue-600 cursor-pointer"
                 >
                   {isPlayingVoice ? (
                     <>
@@ -1101,7 +1090,7 @@ export default function EvaluationDashboard({
                     type="button"
                     onClick={stopVoice}
                     aria-label="Mute playback"
-                    className="p-2 rounded-full bg-white/10 hover:bg-white/20 cursor-pointer"
+                    className="p-2 rounded-md bg-card border border-border hover:bg-secondary text-foreground cursor-pointer"
                   >
                     <VolumeX className="w-4 h-4" />
                   </button>
@@ -1114,10 +1103,10 @@ export default function EvaluationDashboard({
               <button
                 type="button"
                 onClick={() => setActiveRound('all')}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border cursor-pointer ${
+                className={`px-3 py-1.5 rounded-md text-xs font-medium border cursor-pointer ${
                   activeRound === 'all'
-                    ? 'bg-black text-white border-black'
-                    : 'bg-white text-black/70 border-black/10 hover:border-black/30'
+                    ? 'bg-primary text-primary-foreground border-primary'
+                    : 'bg-card text-muted-foreground border-border hover:text-foreground'
                 }`}
               >
                 All Guidance
@@ -1127,10 +1116,10 @@ export default function EvaluationDashboard({
                   key={round.round_number}
                   type="button"
                   onClick={() => setActiveRound(round.round_number)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-md text-xs font-medium border cursor-pointer ${
                     activeRound === round.round_number
-                      ? 'bg-black text-white border-black'
-                      : 'bg-white text-black/70 border-black/10 hover:border-black/30'
+                      ? 'bg-primary text-primary-foreground border-primary'
+                      : 'bg-card text-muted-foreground border-border hover:text-foreground'
                   }`}
                 >
                   {round.theme}
@@ -1144,7 +1133,7 @@ export default function EvaluationDashboard({
                 .filter((r) => activeRound === 'all' || r.round_number === activeRound)
                 .map((round) => (
                   <div key={round.round_number} className="space-y-3">
-                    <div className="text-xs font-bold uppercase tracking-wider text-black/50">
+                    <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                       {round.theme}
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1162,23 +1151,23 @@ export default function EvaluationDashboard({
                         return (
                           <div
                             key={idx}
-                            className={`p-5 rounded-2xl bg-white border transition-all flex flex-col justify-between gap-3 ${
+                            className={`p-5 rounded-lg bg-card border transition-all flex flex-col justify-between gap-3 ${
                               isSpeaking
-                                ? 'border-black ring-2 ring-black/15 shadow-md'
-                                : 'border-black/10'
+                                ? 'border-primary ring-2 ring-ring/25 shadow-xs'
+                                : 'border-border'
                             }`}
                           >
                             <div className="space-y-2.5">
                               <div className="flex items-center justify-between gap-2">
                                 <div className="flex items-center gap-2.5">
-                                  <div className={`w-8 h-8 rounded-lg ${cfg.bg} ${cfg.color} flex items-center justify-center`}>
+                                  <div className={`w-8 h-8 rounded-md ${cfg.bg} ${cfg.color} flex items-center justify-center`}>
                                     <Icon className="w-4 h-4" />
                                   </div>
                                   <div>
-                                    <div className="text-xs font-bold text-[#111111]">
+                                    <div className="text-xs font-semibold text-foreground">
                                       {msg.agent_name}
                                     </div>
-                                    <span className="text-[10px] uppercase tracking-wider font-semibold text-black/50">
+                                    <span className="text-[10px] uppercase tracking-wider font-medium text-muted-foreground">
                                       {msg.target_agent || 'Advisor Counsel'}
                                     </span>
                                   </div>
@@ -1188,7 +1177,7 @@ export default function EvaluationDashboard({
                                   <button
                                     type="button"
                                     onClick={() => playDebateMessage(flatIndex)}
-                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-black/10 hover:bg-black/5 text-[11px] font-semibold text-black/75 cursor-pointer no-print"
+                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-border hover:bg-secondary text-[11px] font-medium text-foreground cursor-pointer no-print"
                                     aria-label={`Listen to ${msg.agent_name}`}
                                   >
                                     <Play className="w-3 h-3" />
@@ -1197,13 +1186,13 @@ export default function EvaluationDashboard({
                                 )}
                               </div>
 
-                              <p className="text-xs md:text-sm text-black/80 leading-relaxed">
+                              <p className="text-xs md:text-sm text-foreground/85 leading-relaxed">
                                 {msg.content}
                               </p>
                             </div>
 
                             {msg.quote_cited && (
-                              <blockquote className="text-[11px] font-mono text-slate-700 bg-slate-50 border-l-2 border-slate-300 pl-3 py-1.5 rounded-r-lg">
+                              <blockquote className="text-[11px] font-mono text-muted-foreground bg-secondary/50 border-l-2 border-primary pl-3 py-1.5 rounded-r">
                                 {msg.quote_cited}
                               </blockquote>
                             )}
@@ -1216,11 +1205,11 @@ export default function EvaluationDashboard({
             </div>
 
             {viewMode === 'tabbed' && (
-              <div className="pt-4 flex items-center justify-between no-print">
+              <div className="pt-2 flex items-center justify-between no-print">
                 <button
                   type="button"
                   onClick={() => setActiveTab('agents')}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-black/15 text-xs font-semibold text-black/75 hover:bg-black/5 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md border border-border text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-secondary cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>4-Agent Panel</span>
@@ -1228,7 +1217,7 @@ export default function EvaluationDashboard({
                 <button
                   type="button"
                   onClick={() => setActiveTab('decision')}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-black text-white text-xs font-semibold hover:bg-neutral-800 cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:bg-blue-600 cursor-pointer"
                 >
                   <span>Next: Final Verdict</span>
                   <ChevronRight className="w-4 h-4" />
@@ -1245,29 +1234,29 @@ export default function EvaluationDashboard({
       {(viewMode === 'all' || activeTab === 'decision') && (
         <section className="space-y-6">
           {viewMode === 'all' && (
-            <div className="flex items-center gap-2 pb-2 border-b border-black/10">
-              <Award className="w-5 h-5" />
-              <h3 className="text-lg font-bold">4. Final Adjudication & Follow-Ups</h3>
+            <div className="flex items-center gap-2 pb-2 border-b border-border">
+              <Award className="w-5 h-5 text-primary" />
+              <h3 className="text-lg font-semibold">4. Final Adjudication & Follow-Ups</h3>
             </div>
           )}
 
-          <div className="p-6 md:p-8 rounded-3xl bg-white border border-black/10 shadow-sm space-y-5">
+          <div className="p-6 md:p-8 rounded-lg bg-card border border-border shadow-xs space-y-5">
             <div className="flex items-center justify-between flex-wrap gap-3">
-              <h4 className="text-lg font-bold text-[#111111]">Weighted Adjudication Summary</h4>
-              <span className={`px-3 py-1 rounded-full text-xs font-bold ${finalRec.color}`}>
+              <h4 className="text-lg font-semibold text-foreground">Weighted Adjudication Summary</h4>
+              <span className={`px-3 py-1 rounded-md text-xs font-semibold ${finalRec.color}`}>
                 {finalRec.label} • {overallScore}/100
               </span>
             </div>
 
-            <p className="text-sm md:text-base text-black/80 leading-relaxed">
+            <p className="text-sm md:text-base text-foreground/90 leading-relaxed">
               {result.final_decision?.summary}
             </p>
 
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
+            <div className="p-4 rounded-md bg-secondary/50 border border-border">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-1">
                 Weighting Methodology (Non-Averaged)
               </div>
-              <p className="text-xs md:text-sm text-slate-700 leading-relaxed">
+              <p className="text-xs md:text-sm text-muted-foreground leading-relaxed">
                 {result.final_decision?.reasoning}
               </p>
             </div>
@@ -1277,14 +1266,14 @@ export default function EvaluationDashboard({
                 const cfg = getAgentConfig(agent.agent_name);
                 const weight = result.final_decision?.agent_weights?.[agent.agent_name] ?? 0.25;
                 return (
-                  <div key={agent.agent_name + i} className={`p-4 rounded-2xl ${cfg.bg} border ${cfg.border}`}>
+                  <div key={agent.agent_name + i} className={`p-4 rounded-md ${cfg.bg} border ${cfg.border}`}>
                     <div className="flex items-center justify-between text-xs mb-1.5">
-                      <span className="font-bold text-[#111111] truncate">{agent.agent_name}</span>
-                      <span className="font-semibold text-black/60">{Math.round(weight * 100)}%</span>
+                      <span className="font-semibold text-foreground truncate">{agent.agent_name}</span>
+                      <span className="font-medium text-muted-foreground">{Math.round(weight * 100)}%</span>
                     </div>
-                    <div className="text-2xl font-extrabold text-[#111111]">
+                    <div className="text-2xl font-bold text-foreground">
                       {agent.score}
-                      <span className="text-xs font-normal text-black/50"> / 100</span>
+                      <span className="text-xs font-normal text-muted-foreground"> / 100</span>
                     </div>
                   </div>
                 );
@@ -1293,14 +1282,14 @@ export default function EvaluationDashboard({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="p-6 rounded-3xl bg-white border border-emerald-200/80 shadow-sm">
-              <h4 className="text-sm font-bold text-emerald-800 flex items-center gap-2 mb-3">
+            <div className="p-6 rounded-lg bg-card border border-emerald-200 shadow-xs">
+              <h4 className="text-sm font-semibold text-emerald-800 flex items-center gap-2 mb-3">
                 <CheckCircle2 className="w-4 h-4" />
                 Validated Strengths
               </h4>
               <ul className="space-y-2.5">
                 {(result.final_decision?.strengths || []).map((str, i) => (
-                  <li key={i} className="text-xs md:text-sm text-black/80 flex items-start gap-2">
+                  <li key={i} className="text-xs md:text-sm text-foreground/85 flex items-start gap-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-2 flex-shrink-0" />
                     <span>{str}</span>
                   </li>
@@ -1308,14 +1297,14 @@ export default function EvaluationDashboard({
               </ul>
             </div>
 
-            <div className="p-6 rounded-3xl bg-white border border-amber-200/80 shadow-sm">
-              <h4 className="text-sm font-bold text-amber-800 flex items-center gap-2 mb-3">
+            <div className="p-6 rounded-lg bg-card border border-amber-200 shadow-xs">
+              <h4 className="text-sm font-semibold text-amber-800 flex items-center gap-2 mb-3">
                 <AlertTriangle className="w-4 h-4" />
                 Identified Risks & Gaps
               </h4>
               <ul className="space-y-2.5">
                 {(result.final_decision?.concerns || []).map((con, i) => (
-                  <li key={i} className="text-xs md:text-sm text-black/80 flex items-start gap-2">
+                  <li key={i} className="text-xs md:text-sm text-foreground/85 flex items-start gap-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-2 flex-shrink-0" />
                     <span>{con}</span>
                   </li>
@@ -1325,41 +1314,41 @@ export default function EvaluationDashboard({
           </div>
 
           {(result.final_decision?.unresolved_disagreements || []).length > 0 && (
-            <div className="p-6 rounded-3xl bg-white border border-black/10 shadow-sm space-y-3">
-              <h4 className="text-sm font-bold flex items-center gap-2 text-[#111111]">
-                <HelpCircle className="w-4 h-4 text-purple-600" />
-                Unresolved Debate Tension
+            <div className="p-6 rounded-lg bg-card border border-border shadow-xs space-y-3">
+              <h4 className="text-sm font-semibold flex items-center gap-2 text-foreground">
+                <HelpCircle className="w-4 h-4 text-primary" />
+                Unresolved Panel Tension
               </h4>
               {(result.final_decision?.unresolved_disagreements || []).map((dis, i) => (
-                <div key={i} className="p-4 rounded-2xl bg-purple-50/70 border border-purple-100">
+                <div key={i} className="p-4 rounded-md bg-accent/60 border border-blue-200">
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
-                    <span className="text-xs font-bold text-purple-950">{dis.topic}</span>
-                    <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-purple-200/70 text-purple-900">
+                    <span className="text-xs font-semibold text-foreground">{dis.topic}</span>
+                    <span className="text-[11px] font-medium px-2.5 py-0.5 rounded bg-card border border-blue-200 text-accent-foreground">
                       {(dis.agents_involved || []).join(' vs ')}
                     </span>
                   </div>
-                  <p className="text-xs text-purple-950/80 leading-relaxed">{dis.summary}</p>
+                  <p className="text-xs text-muted-foreground leading-relaxed">{dis.summary}</p>
                 </div>
               ))}
             </div>
           )}
 
           {(result.follow_up_questions || []).length > 0 && (
-            <div className="p-6 rounded-3xl bg-white border border-black/10 shadow-sm space-y-4">
+            <div className="p-6 rounded-lg bg-card border border-border shadow-xs space-y-4">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <h4 className="text-sm font-bold text-[#111111] flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-amber-500" />
+                  <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-primary" />
                     Recommended Next-Round Interview Questions
                   </h4>
-                  <p className="text-xs text-black/55 mt-0.5">
+                  <p className="text-xs text-muted-foreground mt-0.5">
                     Targeted probes derived from unverified claims, missing JD coverage, and Skeptic flags.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={handleCopyFollowUps}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-black/15 text-xs font-semibold hover:bg-black/5 cursor-pointer no-print"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-border text-xs font-medium hover:bg-secondary cursor-pointer no-print"
                 >
                   {copiedQuestions ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                   <span>{copiedQuestions ? 'Copied' : 'Copy All'}</span>
@@ -1367,7 +1356,7 @@ export default function EvaluationDashboard({
               </div>
               <ol className="space-y-2.5 list-decimal list-inside">
                 {(result.follow_up_questions || []).map((q, idx) => (
-                  <li key={idx} className="p-3.5 rounded-2xl bg-zinc-50 border border-black/5 text-xs md:text-sm text-black/85">
+                  <li key={idx} className="p-3.5 rounded-md bg-secondary/50 border border-border text-xs md:text-sm text-foreground">
                     {q}
                   </li>
                 ))}
@@ -1376,11 +1365,11 @@ export default function EvaluationDashboard({
           )}
 
           {viewMode === 'tabbed' && (
-            <div className="pt-4 flex items-center justify-between no-print">
+            <div className="pt-2 flex items-center justify-between no-print">
               <button
                 type="button"
                 onClick={() => setActiveTab('debate')}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-black/15 text-xs font-semibold text-black/75 hover:bg-black/5 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md border border-border text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-secondary cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Decision Guide & Voice</span>
@@ -1388,7 +1377,7 @@ export default function EvaluationDashboard({
               <button
                 type="button"
                 onClick={onReset}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-black text-white text-xs font-semibold hover:bg-neutral-800 cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:bg-blue-600 cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Evaluate Another Candidate</span>
