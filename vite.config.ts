@@ -15,7 +15,7 @@ export default defineConfig({
       output: {
         manualChunks: {
           pdfjs: ["pdfjs-dist"],
-          motion: ["framer-motion"],
+          motion: ["framer-motion", "motion"],
           icons: ["lucide-react"],
         },
       },

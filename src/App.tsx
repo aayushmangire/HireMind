@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { TopographyBackground } from "@/components/ui/backgrounds-topography";
 import LandingPage from "./pages/LandingPage";
 import EvaluatePage from "./pages/EvaluatePage";
 import ResultsPage from "./pages/ResultsPage";
@@ -145,13 +146,23 @@ export default function App() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-background text-foreground selection:bg-primary selection:text-primary-foreground">
+    <div className="relative min-h-screen flex flex-col bg-background text-foreground selection:bg-primary selection:text-primary-foreground">
+      {/* Interactive Topography Background */}
+      <TopographyBackground
+        trackWindowPointer
+        lineColor="rgba(100, 116, 139, 0.28)"
+        levels={14}
+        speed={0.85}
+        scale={1.05}
+        className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(ellipse_at_center,#fcfdf9_0%,#f1f5ee_100%)] no-print"
+      />
+
       {/* Shared Sticky Header */}
       <header
         className={`sticky top-0 z-40 transition-all no-print ${
           isScrolled || route !== "/"
             ? "bg-card/95 backdrop-blur-md border-b border-border shadow-xs"
-            : "bg-card/80 backdrop-blur-sm border-b border-border/60"
+            : "bg-card/75 backdrop-blur-sm border-b border-border/60"
         }`}
       >
         <div className="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between gap-4">
@@ -225,7 +236,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className="flex-1">
+      <main className="relative z-10 flex-1">
         {route === "/" && (
           <LandingPage
             weights={settings.weights}
@@ -264,7 +275,7 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-border py-8 text-center text-xs text-muted-foreground no-print">
+      <footer className="relative z-10 border-t border-border bg-card/80 backdrop-blur-xs py-8 text-center text-xs text-muted-foreground no-print">
         <p>HireMind — Evidence-Backed Multi-Agent Candidate Evaluation Platform</p>
       </footer>
 
