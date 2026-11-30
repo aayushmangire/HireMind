@@ -13,36 +13,20 @@ export async function runCandidateEvaluation(
 ): Promise<EvaluationResult> {
   const settings = loadWorkspaceSettings();
   const effectiveWeights = customWeights || settings.weights;
-  const hasExternalConfig = Boolean(
-    overrideApiKey?.trim() ||
-      settings.nvidiaApiKey ||
-      settings.backendUrl ||
-      import.meta.env.VITE_NVIDIA_API_KEY ||
-      import.meta.env.VITE_BACKEND_URL
-  );
 
   let result: EvaluationResult;
 
-  if (hasExternalConfig) {
-    try {
-      result = await evaluateCandidateWithLLM(
-        resumeText,
-        transcriptText,
-        candidateName,
-        jobDescription,
-        overrideApiKey
-      );
-    } catch (err) {
-      console.warn('[HireMind] External LLM evaluation unavailable, using dynamic document analyzer:', err);
-      result = generateDynamicEvaluation(
-        resumeText,
-        transcriptText,
-        candidateName,
-        jobDescription,
-        effectiveWeights
-      );
-    }
-  } else {
+  try {
+    result = await evaluateCandidateWithLLM(
+      resumeText,
+      transcriptText,
+      candidateName,
+      jobDescription,
+      overrideApiKey,
+      effectiveWeights
+    );
+  } catch (err) {
+    console.warn('[HireMind] Live Gemini backend unavailable, falling back to Document Signal Engine:', err);
     result = generateDynamicEvaluation(
       resumeText,
       transcriptText,

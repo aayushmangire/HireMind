@@ -462,9 +462,9 @@ export default function EvaluatePage({
             <span className="text-black/65">
               Active mode:{" "}
               <strong className="text-[#111111]">
-                {settings.backendUrl || settings.nvidiaApiKey
-                  ? "External LLM / Backend"
-                  : "Document Signal Engine"}
+                {settings.backendUrl
+                  ? `Custom API (${settings.backendUrl})`
+                  : "Gemini 4 Panel (Server-Side)"}
               </strong>
             </span>
             <button

@@ -160,14 +160,14 @@ export default function SettingsModal({
               <div>
                 <label htmlFor="backend-url-input" className="block text-xs font-semibold text-black/75 mb-1 flex items-center gap-1.5">
                   <Server className="w-3.5 h-3.5" />
-                  FastAPI Backend URL (optional)
+                  Backend API URL (optional override)
                 </label>
                 <input
                   id="backend-url-input"
                   type="url"
                   value={backendUrl}
                   onChange={(e) => setBackendUrl(e.target.value)}
-                  placeholder="https://your-hiremind-api.onrender.com"
+                  placeholder="https://hiremind-api.onrender.com"
                   className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-xs focus:outline-none focus:ring-2 focus:ring-black/20"
                 />
               </div>
@@ -175,14 +175,14 @@ export default function SettingsModal({
               <div>
                 <label htmlFor="nvidia-key-input" className="block text-xs font-semibold text-black/75 mb-1 flex items-center gap-1.5">
                   <Key className="w-3.5 h-3.5" />
-                  NVIDIA NIM API Key (optional)
+                  Gemini API Key Override (optional — server uses configured key by default)
                 </label>
                 <input
                   id="nvidia-key-input"
                   type="password"
                   value={nvidiaApiKey}
                   onChange={(e) => setNvidiaApiKey(e.target.value)}
-                  placeholder="nvapi-..."
+                  placeholder="Optional Gemini key override"
                   autoComplete="off"
                   className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-xs focus:outline-none focus:ring-2 focus:ring-black/20"
                 />

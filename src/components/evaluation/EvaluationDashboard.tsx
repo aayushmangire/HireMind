@@ -378,7 +378,7 @@ export default function EvaluationDashboard({
                 {finalRec.label}
               </span>
               <span className="px-2.5 py-1 rounded-full bg-zinc-100 text-zinc-700 text-[11px] font-semibold">
-                {result.evaluation_mode === 'llm' ? 'External LLM Panel' : 'Document Signal Engine'}
+                {result.evaluation_mode === 'llm' ? 'Gemini AI Panel' : 'Document Signal Fallback'}
               </span>
               {result.evaluated_at && (
                 <span className="text-xs text-black/45">
