@@ -39,7 +39,9 @@ def extract_text(file_bytes: bytes, filename: str) -> str:
         return extract_text_from_pdf(file_bytes)
     elif lower.endswith(".docx"):
         return extract_text_from_docx(file_bytes)
-    elif lower.endswith(".txt"):
+    elif lower.endswith(".txt") or lower.endswith(".md") or lower.endswith(".markdown"):
         return file_bytes.decode("utf-8", errors="replace").strip()
     else:
-        raise ValueError(f"Unsupported file type: {filename}. Please upload PDF, DOCX, or TXT files.")
+        raise ValueError(
+            f"Unsupported file type: {filename}. Please upload PDF, DOCX, TXT, or MD files."
+        )

@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from .config import settings
-from .routers import health, evaluate
+from .routers import health, evaluate, job_seekers
 
 logging.basicConfig(
     level=logging.INFO,
@@ -43,6 +43,7 @@ app.add_middleware(
 
 app.include_router(health.router)
 app.include_router(evaluate.router)
+app.include_router(job_seekers.router)
 
 
 @app.get("/")

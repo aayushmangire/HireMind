@@ -41,7 +41,7 @@ export async function extractTextFromFile(file: File): Promise<string> {
 
   const fileType = file.name.split('.').pop()?.toLowerCase() || '';
 
-  if (fileType === 'txt') {
+  if (fileType === 'txt' || fileType === 'md' || fileType === 'markdown') {
     const raw = await file.text();
     return sanitizeDocumentText(raw);
   }

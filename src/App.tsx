@@ -3,6 +3,7 @@ import { TopographyBackground } from "@/components/ui/backgrounds-topography";
 import LandingPage from "./pages/LandingPage";
 import EvaluatePage from "./pages/EvaluatePage";
 import ResultsPage from "./pages/ResultsPage";
+import JobSeekersPage from "./pages/JobSeekersPage";
 import SettingsModal from "./components/SettingsModal";
 import ComparisonModal from "./components/evaluation/ComparisonModal";
 import { runCandidateEvaluation } from "./services/evaluationService";
@@ -17,9 +18,10 @@ import {
 import { EvaluationResult, WorkspaceSettings } from "./types/evaluation";
 import { ArrowRight, GitCompare, Sliders } from "lucide-react";
 
-type AppRoute = "/" | "/evaluate" | "/results";
+type AppRoute = "/" | "/evaluate" | "/results" | "/job-seekers";
 
 function normalizeRoute(pathname: string): AppRoute {
+  if (pathname.startsWith("/job-seekers")) return "/job-seekers";
   if (pathname.startsWith("/evaluate")) return "/evaluate";
   if (pathname.startsWith("/results")) return "/results";
   return "/";
@@ -141,8 +143,9 @@ export default function App() {
 
   const navItems: { path: AppRoute; label: string; show?: boolean }[] = [
     { path: "/", label: "Overview", show: true },
-    { path: "/evaluate", label: "Evaluate", show: true },
+    { path: "/evaluate", label: "Recruiters", show: true },
     { path: "/results", label: "Results", show: Boolean(activeResult || history.length > 0) },
+    { path: "/job-seekers", label: "Job Seekers", show: true },
   ];
 
   return (
@@ -201,7 +204,7 @@ export default function App() {
           </nav>
 
           <div className="flex items-center gap-2">
-            {history.length >= 2 && (
+            {history.length >= 2 && route !== "/job-seekers" && (
               <button
                 type="button"
                 onClick={() => setIsCompareOpen(true)}
@@ -222,15 +225,26 @@ export default function App() {
               <span className="hidden md:inline">Settings</span>
             </button>
 
-            {route !== "/evaluate" && (
+            {route === "/job-seekers" ? (
               <button
                 type="button"
                 onClick={() => navigate("/evaluate")}
-                className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-primary text-primary-foreground hover:brightness-95 text-xs font-semibold cursor-pointer transition-all"
+                className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md border border-border bg-card hover:bg-muted text-xs font-semibold text-foreground cursor-pointer transition-all"
               >
-                <span>New Evaluation</span>
+                <span>Recruiter Panel</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
+            ) : (
+              route !== "/evaluate" && (
+                <button
+                  type="button"
+                  onClick={() => navigate("/evaluate")}
+                  className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-primary text-primary-foreground hover:brightness-95 text-xs font-semibold cursor-pointer transition-all"
+                >
+                  <span>New Evaluation</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              )
             )}
           </div>
         </div>
@@ -243,6 +257,7 @@ export default function App() {
             hasResults={Boolean(activeResult || history.length > 0)}
             onNavigateEvaluate={() => navigate("/evaluate")}
             onNavigateResults={() => navigate("/results")}
+            onNavigateJobSeekers={() => navigate("/job-seekers")}
             onOpenSettings={() => setIsSettingsOpen(true)}
           />
         )}
@@ -271,6 +286,13 @@ export default function App() {
             onSelectResult={handleOpenResult}
             onNewEvaluation={() => navigate("/evaluate")}
             onOpenCompare={() => setIsCompareOpen(true)}
+          />
+        )}
+
+        {route === "/job-seekers" && (
+          <JobSeekersPage
+            onBackHome={() => navigate("/")}
+            onNavigateEvaluate={() => navigate("/evaluate")}
           />
         )}
       </main>
