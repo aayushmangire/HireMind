@@ -35,7 +35,6 @@ export function normalizeWeights(weights: Partial<AgentWeights>): AgentWeights {
 export function loadWorkspaceSettings(): WorkspaceSettings {
   let weights = { ...DEFAULT_AGENT_WEIGHTS };
   let nvidiaApiKey = '';
-  let elevenLabsApiKey = '';
   let backendUrl = '';
 
   try {
@@ -52,14 +51,13 @@ export function loadWorkspaceSettings(): WorkspaceSettings {
     if (sessionKeys) {
       const parsed = JSON.parse(sessionKeys);
       nvidiaApiKey = typeof parsed.nvidiaApiKey === 'string' ? parsed.nvidiaApiKey : '';
-      elevenLabsApiKey = typeof parsed.elevenLabsApiKey === 'string' ? parsed.elevenLabsApiKey : '';
       backendUrl = typeof parsed.backendUrl === 'string' ? parsed.backendUrl : '';
     }
   } catch {
     // ignore storage parse error
   }
 
-  return { weights, nvidiaApiKey, elevenLabsApiKey, backendUrl };
+  return { weights, nvidiaApiKey, backendUrl };
 }
 
 export function saveWorkspaceSettings(settings: WorkspaceSettings): void {
@@ -74,7 +72,6 @@ export function saveWorkspaceSettings(settings: WorkspaceSettings): void {
       SESSION_KEYS_STORAGE_KEY,
       JSON.stringify({
         nvidiaApiKey: settings.nvidiaApiKey.trim(),
-        elevenLabsApiKey: settings.elevenLabsApiKey.trim(),
         backendUrl: settings.backendUrl.trim(),
       })
     );

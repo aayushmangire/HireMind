@@ -25,14 +25,12 @@ export default function SettingsModal({
 }: SettingsModalProps) {
   const [weights, setWeights] = useState<AgentWeights>(initialSettings.weights);
   const [nvidiaApiKey, setNvidiaApiKey] = useState(initialSettings.nvidiaApiKey);
-  const [elevenLabsApiKey, setElevenLabsApiKey] = useState(initialSettings.elevenLabsApiKey);
   const [backendUrl, setBackendUrl] = useState(initialSettings.backendUrl);
 
   useEffect(() => {
     if (isOpen) {
       setWeights(initialSettings.weights);
       setNvidiaApiKey(initialSettings.nvidiaApiKey);
-      setElevenLabsApiKey(initialSettings.elevenLabsApiKey);
       setBackendUrl(initialSettings.backendUrl);
     }
   }, [isOpen, initialSettings]);
@@ -54,7 +52,6 @@ export default function SettingsModal({
     onSave({
       weights: normalized,
       nvidiaApiKey,
-      elevenLabsApiKey,
       backendUrl,
     });
     onClose();
@@ -143,7 +140,7 @@ export default function SettingsModal({
           {/* Optional External Providers */}
           <div className="space-y-4 pt-4 border-t border-border">
             <div>
-              <h3 className="text-sm font-semibold text-foreground">Optional External LLM & Voice Overrides</h3>
+              <h3 className="text-sm font-semibold text-foreground">Optional Backend & LLM Overrides</h3>
               <p className="text-xs text-muted-foreground mt-0.5">
                 Stored in browser <code className="text-[11px] bg-muted px-1 rounded">sessionStorage</code> only for this tab session.
               </p>
@@ -152,7 +149,7 @@ export default function SettingsModal({
             <div className="p-3 rounded-md bg-accent border border-emerald-200 flex items-start gap-2.5 text-xs text-accent-foreground">
               <ShieldAlert className="w-4 h-4 flex-shrink-0 mt-0.5 text-accent-foreground" />
               <span>
-                Leave these blank to use the deployed Gemini backend and browser Web Speech API voice briefing. Keys entered here are never committed to source.
+                Leave these blank to use the deployed Gemini backend. Keys entered here are never committed to source.
               </span>
             </div>
 
@@ -183,22 +180,6 @@ export default function SettingsModal({
                   value={nvidiaApiKey}
                   onChange={(e) => setNvidiaApiKey(e.target.value)}
                   placeholder="Optional Gemini key override"
-                  autoComplete="off"
-                  className="w-full px-3 py-2 rounded-md border border-input bg-card text-xs focus:outline-none focus:ring-2 focus:ring-ring"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="elevenlabs-key-input" className="block text-xs font-medium text-foreground mb-1 flex items-center gap-1.5">
-                  <Key className="w-3.5 h-3.5 text-muted-foreground" />
-                  ElevenLabs Voice Key (optional — defaults to Web Speech API)
-                </label>
-                <input
-                  id="elevenlabs-key-input"
-                  type="password"
-                  value={elevenLabsApiKey}
-                  onChange={(e) => setElevenLabsApiKey(e.target.value)}
-                  placeholder="sk_..."
                   autoComplete="off"
                   className="w-full px-3 py-2 rounded-md border border-input bg-card text-xs focus:outline-none focus:ring-2 focus:ring-ring"
                 />

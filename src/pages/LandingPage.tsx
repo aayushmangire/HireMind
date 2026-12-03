@@ -137,7 +137,7 @@ export default function LandingPage({
             {
               step: "Step 03",
               title: "Hiring Counsel & Export",
-              text: "Receive go/no-go guidance, pre-offer checks, audio briefing, follow-up probes, and Markdown/JSON export.",
+              text: "Receive go/no-go guidance, pre-offer checks, committee notes, follow-up probes, and Markdown/JSON export.",
             },
           ].map((item) => (
             <div key={item.step} className="p-5 rounded-lg bg-card border border-border">

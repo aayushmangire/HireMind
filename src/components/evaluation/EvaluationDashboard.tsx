@@ -1,10 +1,5 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { EvaluationResult, RecommendationLevel } from '../../types/evaluation';
-import {
-  synthesizeElevenLabsSpeech,
-  PERSONA_VOICES,
-  hasElevenLabsKey,
-} from '../../services/elevenLabsService';
 import {
   downloadEvaluationJson,
   downloadEvaluationMarkdown,
@@ -18,18 +13,12 @@ import {
   CheckCircle2,
   AlertTriangle,
   FileText,
-  Volume2,
-  VolumeX,
-  Play,
-  Pause,
   RotateCcw,
   Sparkles,
   ChevronRight,
   UserCheck,
   HelpCircle,
   Briefcase,
-  Radio,
-  Loader2,
   Download,
   Printer,
   Copy,
@@ -114,8 +103,6 @@ const AGENT_CONFIGS: Record<
     color: string;
     bg: string;
     border: string;
-    voicePitch: number;
-    voiceRate: number;
   }
 > = {
   'Technical Evaluator': {
@@ -123,32 +110,24 @@ const AGENT_CONFIGS: Record<
     color: 'text-blue-600',
     bg: 'bg-accent',
     border: 'border-emerald-200',
-    voicePitch: 0.9,
-    voiceRate: 1.0,
   },
   'HR & Culture Analyst': {
     icon: Bot,
     color: 'text-emerald-600',
     bg: 'bg-emerald-50',
     border: 'border-emerald-200',
-    voicePitch: 1.1,
-    voiceRate: 1.04,
   },
   'Hiring Manager': {
     icon: Scale,
     color: 'text-amber-600',
     bg: 'bg-amber-50',
     border: 'border-amber-200',
-    voicePitch: 1.0,
-    voiceRate: 1.0,
   },
   'Skeptic Analyst': {
     icon: ShieldCheck,
     color: 'text-destructive',
     bg: 'bg-red-50',
     border: 'border-red-200',
-    voicePitch: 0.85,
-    voiceRate: 0.96,
   },
 };
 
@@ -159,15 +138,6 @@ function getAgentConfig(name: string) {
     return AGENT_CONFIGS['HR & Culture Analyst'];
   if (lower.includes('skeptic')) return AGENT_CONFIGS['Skeptic Analyst'];
   return AGENT_CONFIGS['Hiring Manager'];
-}
-
-function getPersonaVoice(name: string) {
-  const lower = (name || '').toLowerCase();
-  if (lower.includes('tech')) return PERSONA_VOICES['Technical Evaluator'];
-  if (lower.includes('hr') || lower.includes('culture') || lower.includes('people'))
-    return PERSONA_VOICES['HR & Culture Analyst'];
-  if (lower.includes('skeptic')) return PERSONA_VOICES['Skeptic Analyst'];
-  return PERSONA_VOICES['Hiring Manager'];
 }
 
 function formatRecommendation(rec?: RecommendationLevel | string) {
@@ -201,134 +171,11 @@ export default function EvaluationDashboard({
   const [hiringLens, setHiringLens] = useState<HiringLensKey>('balanced');
   const [copiedQuestions, setCopiedQuestions] = useState(false);
 
-  const [isPlayingVoice, setIsPlayingVoice] = useState(false);
-  const [isLoadingAudio, setIsLoadingAudio] = useState(false);
-  const [currentMessageIndex, setCurrentMessageIndex] = useState<number | null>(null);
-  const [voiceSpeed, setVoiceSpeed] = useState<number>(1.0);
-
-  const currentAudioRef = useRef<HTMLAudioElement | null>(null);
-  const synthRef = useRef<SpeechSynthesis | null>(null);
-  const elevenLabsEnabled = hasElevenLabsKey();
-
   useEffect(() => {
     setActiveTab(defaultTab);
     setSelectedAgentIndex(0);
     setHiringLens('balanced');
-    stopVoice();
   }, [result.id, defaultTab]);
-
-  const allDebateMessages = (result.debate_rounds || []).flatMap((round) =>
-    (round.messages || []).map((m: any) => ({
-      ...m,
-      agent_name: m.agent_name || m.speaker || 'Evaluator',
-      content: m.content || m.message || '',
-      target_agent: m.target_agent || m.target || '',
-      message_type: m.message_type || m.stance || 'response',
-      quote_cited: m.quote_cited || m.quote || '',
-      roundNumber: round.round_number,
-      roundTheme: round.theme || `Round ${round.round_number}`,
-    }))
-  );
-
-  useEffect(() => {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      synthRef.current = window.speechSynthesis;
-    }
-    return () => stopVoice();
-  }, []);
-
-  const stopVoice = () => {
-    if (currentAudioRef.current) {
-      currentAudioRef.current.pause();
-      currentAudioRef.current.currentTime = 0;
-      currentAudioRef.current = null;
-    }
-    if (synthRef.current) {
-      synthRef.current.cancel();
-    }
-    setIsPlayingVoice(false);
-    setIsLoadingAudio(false);
-    setCurrentMessageIndex(null);
-  };
-
-  const fallbackWebSpeech = (text: string, agentName: string, index: number) => {
-    setIsLoadingAudio(false);
-    if (!synthRef.current) {
-      setIsPlayingVoice(false);
-      return;
-    }
-
-    synthRef.current.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    const config = getAgentConfig(agentName);
-    utterance.pitch = config.voicePitch;
-    utterance.rate = config.voiceRate * voiceSpeed;
-
-    const voices = synthRef.current.getVoices();
-    const voiceInfo = getPersonaVoice(agentName);
-    if (voices.length > 0) {
-      const selected = voices.find((v) =>
-        voiceInfo.gender === 'female'
-          ? /female|zira|samantha|karen|victoria/i.test(v.name)
-          : /male|david|alex|daniel|george/i.test(v.name)
-      );
-      if (selected) utterance.voice = selected;
-    }
-
-    utterance.onend = () => {
-      if (index + 1 < allDebateMessages.length) {
-        setTimeout(() => playDebateMessage(index + 1), 250);
-      } else {
-        stopVoice();
-      }
-    };
-    utterance.onerror = () => stopVoice();
-
-    synthRef.current.speak(utterance);
-  };
-
-  const playDebateMessage = async (index: number) => {
-    if (index >= allDebateMessages.length) {
-      stopVoice();
-      return;
-    }
-
-    stopVoice();
-    const msg = allDebateMessages[index];
-    setCurrentMessageIndex(index);
-    setIsPlayingVoice(true);
-
-    if (!elevenLabsEnabled) {
-      fallbackWebSpeech(msg.content, msg.agent_name, index);
-      return;
-    }
-
-    setIsLoadingAudio(true);
-    try {
-      const audioUrl = await synthesizeElevenLabsSpeech(msg.content, msg.agent_name);
-      setIsLoadingAudio(false);
-      const audio = new Audio(audioUrl);
-      currentAudioRef.current = audio;
-      audio.playbackRate = voiceSpeed;
-
-      audio.onended = () => {
-        if (index + 1 < allDebateMessages.length) {
-          setTimeout(() => playDebateMessage(index + 1), 250);
-        } else {
-          stopVoice();
-        }
-      };
-      audio.onerror = () => fallbackWebSpeech(msg.content, msg.agent_name, index);
-      await audio.play();
-    } catch {
-      fallbackWebSpeech(msg.content, msg.agent_name, index);
-    }
-  };
-
-  const toggleVoicePlayback = () => {
-    if (isPlayingVoice) stopVoice();
-    else playDebateMessage(0);
-  };
 
   const handleCopyFollowUps = async () => {
     const questions = result.follow_up_questions || [];
@@ -355,7 +202,7 @@ export default function EvaluationDashboard({
   const tabs: { id: 'profile' | 'agents' | 'debate' | 'decision'; label: string; icon: any }[] = [
     { id: 'profile', label: '1. Candidate Dossier', icon: FileText },
     { id: 'agents', label: '2. 4-Agent Panel', icon: UserCheck },
-    { id: 'debate', label: '3. Decision Guide & Voice', icon: Compass },
+    { id: 'debate', label: '3. Hiring Decision Guide', icon: Compass },
     { id: 'decision', label: '4. Final Verdict', icon: Award },
   ];
 
@@ -406,7 +253,7 @@ export default function EvaluationDashboard({
               </div>
               <div className="h-8 w-px bg-border" />
               <div>
-                <div className="text-[11px] font-medium text-muted-foreground">Chapters</div>
+                <div className="text-[11px] font-medium text-muted-foreground">Panel Notes</div>
                 <div className="text-2xl font-bold text-foreground">
                   {(result.debate_rounds || []).length}
                 </div>
@@ -854,7 +701,7 @@ export default function EvaluationDashboard({
                 onClick={() => setActiveTab('debate')}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:brightness-95 cursor-pointer"
               >
-                <span>Next: Decision Guide & Voice</span>
+                <span>Next: Hiring Decision Guide</span>
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
@@ -863,7 +710,7 @@ export default function EvaluationDashboard({
       )}
 
       {/* ─────────────────────────────────────────────────────────────
-          SECTION 3: HIRING DECISION GUIDE & VOICE BRIEFING
+          SECTION 3: HIRING DECISION GUIDE & COMMITTEE NOTES
          ───────────────────────────────────────────────────────────── */}
       {(viewMode === 'all' || activeTab === 'debate') && (() => {
         const lensWeights =
@@ -890,7 +737,7 @@ export default function EvaluationDashboard({
             {viewMode === 'all' && (
               <div className="flex items-center gap-2 pb-2 border-b border-border">
                 <Compass className="w-5 h-5 text-accent-foreground" />
-                <h3 className="text-lg font-semibold">3. Hiring Decision Guide & Audio Briefing</h3>
+                <h3 className="text-lg font-semibold">3. Hiring Decision Guide &amp; Committee Notes</h3>
               </div>
             )}
 
@@ -1024,81 +871,7 @@ export default function EvaluationDashboard({
               )}
             </div>
 
-            {/* Voice Advisor Briefing Controller */}
-            <div className="p-5 rounded-lg bg-secondary text-white border border-secondary flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
-              <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-md bg-primary text-primary-foreground flex items-center justify-center">
-                  {isLoadingAudio ? (
-                    <Loader2 className="w-5 h-5 animate-spin" />
-                  ) : isPlayingVoice ? (
-                    <Radio className="w-5 h-5 animate-pulse" />
-                  ) : (
-                    <Volume2 className="w-5 h-5" />
-                  )}
-                </div>
-                <div>
-                  <div className="text-sm font-semibold text-white flex items-center gap-2">
-                    <span>Audio Decision Briefing</span>
-                    <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-white/10 text-white/90">
-                      {elevenLabsEnabled ? 'ElevenLabs + Web Speech' : 'Web Speech API'}
-                    </span>
-                  </div>
-                  <p className="text-xs text-white/75">
-                    {currentMessageIndex !== null
-                      ? `Briefing ${currentMessageIndex + 1} of ${allDebateMessages.length}: ${allDebateMessages[currentMessageIndex]?.agent_name}`
-                      : 'Hear each evaluator advise you directly on hiring, risks, pre-offer checks, and onboarding.'}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2.5">
-                <label htmlFor="voice-speed" className="sr-only">
-                  Playback speed
-                </label>
-                <select
-                  id="voice-speed"
-                  value={voiceSpeed}
-                  onChange={(e) => setVoiceSpeed(Number(e.target.value))}
-                  className="px-3 py-1.5 rounded-md bg-card border border-border text-xs font-medium text-foreground cursor-pointer"
-                >
-                  <option value={0.85}>0.85x</option>
-                  <option value={1.0}>1.0x</option>
-                  <option value={1.25}>1.25x</option>
-                  <option value={1.5}>1.5x</option>
-                </select>
-
-                <button
-                  type="button"
-                  onClick={toggleVoicePlayback}
-                  className="inline-flex items-center gap-2 px-4 py-1.5 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:brightness-95 cursor-pointer"
-                >
-                  {isPlayingVoice ? (
-                    <>
-                      <Pause className="w-3.5 h-3.5" />
-                      <span>Stop</span>
-                    </>
-                  ) : (
-                    <>
-                      <Play className="w-3.5 h-3.5" />
-                      <span>Play Full Briefing</span>
-                    </>
-                  )}
-                </button>
-
-                {isPlayingVoice && (
-                  <button
-                    type="button"
-                    onClick={stopVoice}
-                    aria-label="Mute playback"
-                    className="p-2 rounded-md bg-card border border-border hover:bg-muted text-foreground cursor-pointer"
-                  >
-                    <VolumeX className="w-4 h-4" />
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {/* Guidance Chapter Filter */}
+            {/* Written Committee Notes Filter */}
             <div className="flex flex-wrap items-center gap-2 no-print">
               <button
                 type="button"
@@ -1109,7 +882,7 @@ export default function EvaluationDashboard({
                     : 'bg-card text-muted-foreground border-border hover:text-foreground'
                 }`}
               >
-                All Guidance
+                All Committee Notes
               </button>
               {(result.debate_rounds || []).map((round) => (
                 <button
@@ -1138,62 +911,38 @@ export default function EvaluationDashboard({
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {(round.messages || []).map((msg: any, idx: number) => {
-                        const flatIndex = allDebateMessages.findIndex(
-                          (m) =>
-                            m.roundNumber === round.round_number &&
-                            m.agent_name === msg.agent_name &&
-                            m.content === msg.content
-                        );
-                        const cfg = getAgentConfig(msg.agent_name);
+                        const agentName = msg.agent_name || msg.speaker || 'Evaluator';
+                        const cfg = getAgentConfig(agentName);
                         const Icon = cfg.icon;
-                        const isSpeaking = currentMessageIndex === flatIndex && isPlayingVoice;
 
                         return (
                           <div
                             key={idx}
-                            className={`p-5 rounded-lg bg-card border transition-all flex flex-col justify-between gap-3 ${
-                              isSpeaking
-                                ? 'border-primary ring-2 ring-ring/25 shadow-xs'
-                                : 'border-border'
-                            }`}
+                            className="p-5 rounded-lg bg-card border border-border flex flex-col justify-between gap-3"
                           >
                             <div className="space-y-2.5">
-                              <div className="flex items-center justify-between gap-2">
-                                <div className="flex items-center gap-2.5">
-                                  <div className={`w-8 h-8 rounded-md ${cfg.bg} ${cfg.color} flex items-center justify-center`}>
-                                    <Icon className="w-4 h-4" />
-                                  </div>
-                                  <div>
-                                    <div className="text-xs font-semibold text-foreground">
-                                      {msg.agent_name}
-                                    </div>
-                                    <span className="text-[10px] uppercase tracking-wider font-medium text-muted-foreground">
-                                      {msg.target_agent || 'Advisor Counsel'}
-                                    </span>
-                                  </div>
+                              <div className="flex items-center gap-2.5">
+                                <div className={`w-8 h-8 rounded-md ${cfg.bg} ${cfg.color} flex items-center justify-center`}>
+                                  <Icon className="w-4 h-4" />
                                 </div>
-
-                                {flatIndex >= 0 && (
-                                  <button
-                                    type="button"
-                                    onClick={() => playDebateMessage(flatIndex)}
-                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-border hover:bg-muted text-[11px] font-medium text-foreground cursor-pointer no-print"
-                                    aria-label={`Listen to ${msg.agent_name}`}
-                                  >
-                                    <Play className="w-3 h-3" />
-                                    <span>Listen</span>
-                                  </button>
-                                )}
+                                <div>
+                                  <div className="text-xs font-semibold text-foreground">
+                                    {agentName}
+                                  </div>
+                                  <span className="text-[10px] uppercase tracking-wider font-medium text-muted-foreground">
+                                    {msg.target_agent || 'Committee Counsel'}
+                                  </span>
+                                </div>
                               </div>
 
                               <p className="text-xs md:text-sm text-foreground/85 leading-relaxed">
-                                {msg.content}
+                                {msg.content || msg.message || ''}
                               </p>
                             </div>
 
-                            {msg.quote_cited && (
+                            {(msg.quote_cited || msg.quote) && (
                               <blockquote className="text-[11px] font-mono text-muted-foreground bg-muted/50 border-l-2 border-primary pl-3 py-1.5 rounded-r">
-                                {msg.quote_cited}
+                                {msg.quote_cited || msg.quote}
                               </blockquote>
                             )}
                           </div>
@@ -1372,7 +1121,7 @@ export default function EvaluationDashboard({
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md border border-border text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Decision Guide & Voice</span>
+                <span>Hiring Decision Guide</span>
               </button>
               <button
                 type="button"

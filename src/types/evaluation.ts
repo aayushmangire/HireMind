@@ -132,6 +132,5 @@ export type AgentWeights = {
 export interface WorkspaceSettings {
   weights: AgentWeights;
   nvidiaApiKey: string;
-  elevenLabsApiKey: string;
   backendUrl: string;
 }
