@@ -205,10 +205,6 @@ export default function LandingPage({
       <section className="max-w-6xl mx-auto px-5 pt-4 pb-16 space-y-5">
         <div className="p-7 md:p-8 rounded-lg bg-card border border-border flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-accent text-accent-foreground text-[10px] font-bold uppercase tracking-wider">
-              <Compass className="w-3 h-3" />
-              Dedicated Candidate Mode
-            </span>
             <h2 className="text-xl md:text-2xl font-bold tracking-tight text-foreground">
               Applying somewhere specific? Tailor your resume &amp; LinkedIn first.
             </h2>
