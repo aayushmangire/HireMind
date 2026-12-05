@@ -1,5 +1,6 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { extractTextFromFile } from '../../utils/fileParser';
+import { JOB_SEEKER_TEST_SAMPLES, JobSeekerSamplePreset } from '../../data/testSamples';
 import {
   CompanyDiscoveryResponse,
   DiscoveredJob,
@@ -15,6 +16,7 @@ import {
   ChevronUp,
   ClipboardPaste,
   FileText,
+  FlaskConical,
   Globe,
   History,
   Linkedin,
@@ -57,6 +59,7 @@ interface JobSeekerInputStudioProps {
   onScanCompany: () => void;
   onPickDiscoveredJob: (job: DiscoveredJob) => void;
   onRunAnalysis: () => void;
+  onLoadSamplePreset: (preset: JobSeekerSamplePreset) => void;
   onResetAll: () => void;
   onOpenHistoryItem: (item: JobSeekerAnalysisResult) => void;
   onDeleteHistoryItem: (analysisId: string) => void;
@@ -93,6 +96,7 @@ export default function JobSeekerInputStudio({
   onScanCompany,
   onPickDiscoveredJob,
   onRunAnalysis,
+  onLoadSamplePreset,
   onResetAll,
   onOpenHistoryItem,
   onDeleteHistoryItem,
@@ -104,6 +108,13 @@ export default function JobSeekerInputStudio({
     Boolean(linkedinFile || linkedinText.trim() || linkedinUrl.trim())
   );
   const [parseError, setParseError] = useState<string | null>(null);
+  const [activeSampleId, setActiveSampleId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (linkedinFile || linkedinText.trim() || linkedinUrl.trim()) {
+      setShowLinkedinBoost(true);
+    }
+  }, [linkedinFile, linkedinText, linkedinUrl]);
 
   const resumeInputRef = useRef<HTMLInputElement>(null);
   const linkedinInputRef = useRef<HTMLInputElement>(null);
@@ -163,6 +174,40 @@ export default function JobSeekerInputStudio({
 
   return (
     <div className="space-y-6">
+      {/* Temporary QA Samples Bar */}
+      <div className="p-3.5 rounded-lg bg-card border border-border flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex items-start sm:items-center gap-2 text-xs">
+          <FlaskConical className="w-4 h-4 text-accent-foreground flex-shrink-0 mt-0.5 sm:mt-0" />
+          <div>
+            <span className="font-semibold text-foreground">Quick Test Samples</span>
+            <span className="text-muted-foreground ml-1.5">
+              — pre-fills inputs only; always runs live ATS boards + Google Search + Gemini AI.
+            </span>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {JOB_SEEKER_TEST_SAMPLES.map((preset) => (
+            <button
+              key={preset.id}
+              type="button"
+              onClick={() => {
+                onLoadSamplePreset(preset);
+                setActiveSampleId(preset.id);
+              }}
+              title={preset.summary}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border text-xs font-medium transition-colors cursor-pointer ${
+                activeSampleId === preset.id
+                  ? 'bg-primary text-primary-foreground border-primary'
+                  : 'bg-muted/60 text-foreground border-border hover:bg-accent hover:text-accent-foreground'
+              }`}
+            >
+              <span>{preset.label}</span>
+              <span className="text-[10px] opacity-75">({preset.badge})</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* Top 2-Column Main Studio */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Column 1: Resume Card */}
@@ -633,7 +678,10 @@ export default function JobSeekerInputStudio({
       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
         <button
           type="button"
-          onClick={onResetAll}
+          onClick={() => {
+            setActiveSampleId(null);
+            onResetAll();
+          }}
           disabled={isAnalyzing}
           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md border border-border bg-card hover:bg-muted text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer disabled:opacity-50"
         >

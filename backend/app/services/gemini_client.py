@@ -14,7 +14,7 @@ from ..config import settings
 
 logger = logging.getLogger(__name__)
 
-FALLBACK_MODELS = ["gemini-4-hydrogen", "gemini-3.5-flash-lite", "gemini-4-argon"]
+FALLBACK_MODELS = ["gemini-4-hydrogen", "gemini-3.5-flash-lite", "gemini-4-carbon"]
 _MODEL_COOLDOWN_UNTIL: dict[str, float] = {}
 
 
@@ -79,10 +79,10 @@ async def run_structured_interaction(
     prompt: str,
     schema_model: type[BaseModel],
     preferred_model: str | None = None,
-    timeout_seconds: float = 18.0,
+    timeout_seconds: float = 35.0,
 ) -> tuple[dict[str, Any], str]:
     """Execute a structured JSON Gemini interaction with automatic fallback."""
-    last_error: Exception | None = None
+    errors: list[str] = []
     json_schema = schema_model.model_json_schema()
 
     for model_name in _candidate_models(preferred_model):
@@ -96,19 +96,20 @@ async def run_structured_interaction(
                     store=False,
                     timeout=timeout_seconds,
                 ),
-                timeout=timeout_seconds + 2.0,
+                timeout=timeout_seconds + 3.0,
             )
             raw_text = _strip_markdown_fences(interaction.output_text or "")
             if not raw_text:
                 raise RuntimeError("Empty structured output returned by Gemini")
             return json.loads(raw_text), model_name
         except Exception as exc:
-            last_error = exc
             _maybe_mark_cooldown(model_name, exc)
-            logger.warning(f"Structured Gemini call failed for model={model_name}: {type(exc).__name__}: {exc}")
+            msg = f"{model_name}: {type(exc).__name__}: {str(exc)[:220]}"
+            errors.append(msg)
+            logger.warning(f"Structured Gemini call failed for {msg}")
             continue
 
-    raise RuntimeError(f"All Gemini models failed for structured generation: {last_error}")
+    raise RuntimeError(f"All Gemini models failed for structured generation: {' | '.join(errors)}")
 
 
 def _extract_citations_and_queries(interaction: Any) -> tuple[list[dict[str, str]], list[str]]:

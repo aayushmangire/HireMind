@@ -164,7 +164,7 @@ export default function SettingsModal({
                   type="url"
                   value={backendUrl}
                   onChange={(e) => setBackendUrl(e.target.value)}
-                  placeholder="https://hiremind-api.onrender.com"
+                  placeholder="https://hiremind-api-470q.onrender.com"
                   className="w-full px-3 py-2 rounded-md border border-input bg-card text-xs focus:outline-none focus:ring-2 focus:ring-ring"
                 />
               </div>

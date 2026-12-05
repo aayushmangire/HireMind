@@ -1,6 +1,8 @@
-import { useState, useRef, useMemo, useCallback } from "react";
+import { useState, useRef, useMemo, useCallback, useEffect } from "react";
 import { extractTextFromFile, extractCandidateNameFromResume } from "../utils/fileParser";
 import { EvaluationResult, WorkspaceSettings } from "../types/evaluation";
+import { warmupBackendHealth } from "../services/jobSeekerService";
+import { RECRUITER_TEST_SAMPLES, RecruiterSamplePreset } from "../data/testSamples";
 import {
   ArrowRight,
   Upload,
@@ -17,6 +19,7 @@ import {
   GitCompare,
   ArrowUpRight,
   ArrowLeft,
+  FlaskConical,
 } from "lucide-react";
 
 interface DossierInputCardProps {
@@ -266,6 +269,11 @@ export default function EvaluatePage({
   const [transcriptFileName, setTranscriptFileName] = useState<string | null>(null);
   const [jobDescFileName, setJobDescFileName] = useState<string | null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [activeSampleId, setActiveSampleId] = useState<string | null>(null);
+
+  useEffect(() => {
+    warmupBackendHealth();
+  }, []);
 
   const handleClearAll = useCallback(() => {
     setResumeText("");
@@ -276,6 +284,19 @@ export default function EvaluatePage({
     setTranscriptFileName(null);
     setJobDescFileName(null);
     setValidationError(null);
+    setActiveSampleId(null);
+  }, []);
+
+  const handleLoadSample = useCallback((sample: RecruiterSamplePreset) => {
+    setCandidateName(sample.candidateName);
+    setJobDescription(sample.jobDescription);
+    setResumeText(sample.resumeText);
+    setTranscriptText(sample.transcriptText);
+    setResumeFileName(`Sample: ${sample.candidateName} Resume`);
+    setTranscriptFileName(`Sample: ${sample.candidateName} Transcript`);
+    setJobDescFileName("Sample: Senior Backend JD");
+    setValidationError(null);
+    setActiveSampleId(sample.id);
   }, []);
 
   const handleFileUpload = useCallback(
@@ -388,6 +409,37 @@ export default function EvaluatePage({
               <span>Clear Inputs</span>
             </button>
           )}
+        </div>
+
+        {/* Temporary QA Samples Bar */}
+        <div className="p-3.5 rounded-md bg-muted/60 border border-border flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="flex items-start sm:items-center gap-2 text-xs">
+            <FlaskConical className="w-4 h-4 text-accent-foreground flex-shrink-0 mt-0.5 sm:mt-0" />
+            <div>
+              <span className="font-semibold text-foreground">Quick Test Samples</span>
+              <span className="text-muted-foreground ml-1.5">
+                — fills dossier inputs only; evaluation still runs live on Gemini AI.
+              </span>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {RECRUITER_TEST_SAMPLES.map((sample) => (
+              <button
+                key={sample.id}
+                type="button"
+                onClick={() => handleLoadSample(sample)}
+                title={sample.summary}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border text-xs font-medium transition-colors cursor-pointer ${
+                  activeSampleId === sample.id
+                    ? "bg-primary text-primary-foreground border-primary"
+                    : "bg-card text-foreground border-border hover:bg-accent hover:text-accent-foreground"
+                }`}
+              >
+                <span>{sample.label}</span>
+                <span className="text-[10px] opacity-75">({sample.badge})</span>
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Candidate Name & Mode */}

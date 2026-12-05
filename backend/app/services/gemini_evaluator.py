@@ -13,7 +13,7 @@ from ..config import settings
 
 logger = logging.getLogger(__name__)
 
-FALLBACK_MODELS = ["gemini-4-hydrogen", "gemini-3.5-flash-lite", "gemini-4-argon"]
+FALLBACK_MODELS = ["gemini-4-hydrogen", "gemini-3.5-flash-lite", "gemini-4-carbon"]
 _MODEL_COOLDOWN_UNTIL: dict[str, float] = {}
 
 DEFAULT_WEIGHTS = {

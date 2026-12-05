@@ -18,6 +18,7 @@ import {
   JobSeekerAnalysisResult,
 } from '../types/jobSeeker';
 import { extractCandidateNameFromResume } from '../utils/fileParser';
+import { JobSeekerSamplePreset } from '../data/testSamples';
 import { ArrowLeft, Compass, Sparkles } from 'lucide-react';
 
 interface JobSeekersPageProps {
@@ -160,6 +161,21 @@ export default function JobSeekersPage({
     setFormError(null);
   };
 
+  const handleLoadSamplePreset = (preset: JobSeekerSamplePreset) => {
+    setResumeFile(null);
+    setResumeText(preset.resumeText);
+    setLinkedinFile(null);
+    setLinkedinText(preset.linkedinText);
+    setLinkedinUrl(preset.linkedinUrl);
+    setCompanyName(preset.companyName);
+    setCareersOrAtsUrl(preset.careersOrAtsUrl);
+    setTargetRole(preset.targetRole);
+    setJobDescription(preset.jobDescription);
+    setDiscoveryResult(null);
+    setDiscoveryError(null);
+    setFormError(null);
+  };
+
   return (
     <div className="max-w-6xl mx-auto px-5 py-8 space-y-6">
       {/* Top Studio Mode Switcher */}
@@ -262,6 +278,7 @@ export default function JobSeekersPage({
           onScanCompany={() => void handleScanCompany()}
           onPickDiscoveredJob={handlePickDiscoveredJob}
           onRunAnalysis={() => void handleRunAnalysis()}
+          onLoadSamplePreset={handleLoadSamplePreset}
           onResetAll={handleResetAll}
           onOpenHistoryItem={(item) => {
             setActiveReport(item);

@@ -24,18 +24,75 @@ from .gemini_client import build_gemini_client, resolve_api_key, run_structured_
 logger = logging.getLogger(__name__)
 
 
-class _GeminiJobSeekerDraftSchema(BaseModel):
-    """Structured synthesis returned by Gemini Pass 2."""
+class _DraftPriorityAction(BaseModel):
+    title: str
+    impact: str = Field(description="high, medium, or low")
+    action: str
+    evidence_gap: str = ""
+
+
+class _DraftSubscores(BaseModel):
+    jd_keyword_alignment: int
+    company_hiring_fit: int
+    impact_quantification: int
+    ats_parseability: int
+
+
+class _DraftAtsMatch(BaseModel):
+    overall_match_score: int
+    subscores: _DraftSubscores
+    matched_must_haves: list[str]
+    missing_must_haves: list[str]
+    missing_company_trend_skills: list[str]
+    matched_nice_to_haves: list[str]
+    parseability_warnings: list[str]
+
+
+class _DraftBulletRewrite(BaseModel):
+    section: str
+    original_bullet: str
+    rewritten_bullet: str
+    why_it_helps: str
+    needs_metric_input: bool
+    metric_prompt: str
+
+
+class _DraftLinkedInAudit(BaseModel):
+    headline_feedback: str
+    suggested_headlines: list[str]
+    about_feedback: str
+    consistency_alerts: list[str]
+    discoverability_keywords_to_add: list[str]
+
+
+class _DraftPrepQuestion(BaseModel):
+    question: str
+    why_they_ask_this: str
+    suggested_story_angle: str
+
+
+class _DraftInterviewPrep(BaseModel):
+    targeted_questions: list[_DraftPrepQuestion]
+    questions_to_ask_interviewer: list[str]
+
+
+class _GeminiDraftNoLinkedInSchema(BaseModel):
+    """Gemini Pass-2 structured output schema without nullable union fields."""
 
     candidate_name: str
     target_role: str
-    top_priorities: list[PriorityAction] = Field(default_factory=list)
-    ats_match: AtsKeywordGap
-    company_needs_summary: list[str] = Field(default_factory=list)
-    hiring_focus_areas: list[str] = Field(default_factory=list)
-    bullet_rewrites: list[BulletRewrite] = Field(default_factory=list)
-    linkedin_audit: LinkedInAudit | None = None
-    interview_prep: InterviewPrepPack
+    top_priorities: list[_DraftPriorityAction]
+    ats_match: _DraftAtsMatch
+    company_needs_summary: list[str]
+    hiring_focus_areas: list[str]
+    bullet_rewrites: list[_DraftBulletRewrite]
+    interview_prep: _DraftInterviewPrep
+
+
+class _GeminiDraftWithLinkedInSchema(_GeminiDraftNoLinkedInSchema):
+    """Gemini Pass-2 structured output schema including LinkedIn audit."""
+
+    linkedin_audit: _DraftLinkedInAudit
 
 
 def audit_resume_parseability(resume_text: str) -> tuple[int, list[str]]:
@@ -176,12 +233,12 @@ async def analyze_job_seeker_fit(
         jd_source_mode = "company_openings_benchmark"
 
     # Build fallback JD digest when user ran Company-Only discovery without pasting a specific JD
-    effective_jd_block = clean_jd[:6500]
+    effective_jd_block = clean_jd[:4500]
     if not effective_jd_block:
         if intel.ats.jobs:
             top_postings = "\n\n".join(
-                f"[Live Role: {j.title} ({j.department})]\n{j.content_text[:1800]}"
-                for j in intel.ats.jobs[:3]
+                f"[Live Role: {j.title} ({j.department})]\n{j.content_text[:1100]}"
+                for j in intel.ats.jobs[:2]
             )
             effective_jd_block = (
                 "No single Job Description was pasted. Benchmark candidate against these live openings at the target company:\n"
@@ -189,7 +246,7 @@ async def analyze_job_seeker_fit(
             )
         else:
             effective_jd_block = (
-                f"No Job Description was pasted and no public ATS openings were retrieved. Target track: {target_role or 'General fit for ' + company_name}."
+                f"No Job Description was pasted and no public ATS openings were retrieved. Target track: {target_role or 'General fit for ' + (intel.company_name or 'role')}."
             )
 
     parse_score, parse_warnings = audit_resume_parseability(resume_text)
@@ -197,9 +254,9 @@ async def analyze_job_seeker_fit(
     has_linkedin_input = bool(linkedin_text.strip())
 
     linkedin_block = (
-        f"LinkedIn Profile Text Provided (from Save-to-PDF or user paste):\n{linkedin_text.strip()[:5500]}"
+        f"LinkedIn Profile Text Provided (from Save-to-PDF or user paste):\n{linkedin_text.strip()[:3500]}"
         if has_linkedin_input
-        else "No LinkedIn PDF or profile text was provided. Set `linkedin_audit` to null."
+        else "No LinkedIn PDF or profile text was provided."
     )
     if linkedin_url.strip():
         linkedin_block += f"\nLinkedIn URL metadata (do not invent unseen page contents): {linkedin_url.strip()}"
@@ -212,10 +269,10 @@ Analyze the candidate's Resume strictly against the Target Role, Job Description
 
 CRITICAL ANTI-HALLUCINATION RULES:
 1. NEVER invent employers, metrics, projects, or skills the candidate does not have in their Resume or LinkedIn text.
-2. When proposing `bullet_rewrites`, preserve 100% factual accuracy. Where quantified metrics are missing from the candidate's bullet, set `needs_metric_input: true`, provide a clear `metric_prompt`, and insert a clear bracketed placeholder like `[add metric: e.g. % latency reduction]` inside `rewritten_bullet`.
-3. Every item in `company_needs_summary` and `hiring_focus_areas` MUST come directly from the Retrieved Company Hiring Intelligence below or the provided JD. If intelligence confidence is `"jd_only"`, explicitly reflect that focus areas are derived from the JD rather than inventing internal company rumors.
-4. `linkedin_audit` MUST be `null` because has_linkedin_input={str(has_linkedin_input).lower()} when false; ONLY populate `linkedin_audit` if LinkedIn profile text was actually provided above.
-5. `ats_match.subscores.ats_parseability` should stay close to the measured structural score ({parse_score}/100).
+2. When proposing `bullet_rewrites`, preserve 100% factual accuracy. Where quantified metrics are missing from the candidate's bullet, set `needs_metric_input: true`, provide a clear `metric_prompt` (or "" if false), and insert `[add metric: e.g. % latency reduction]` inside `rewritten_bullet`.
+3. Every item in `company_needs_summary` and `hiring_focus_areas` MUST come directly from the Retrieved Company Hiring Intelligence below or the provided JD. If intelligence confidence is `"jd_only"`, derive focus areas strictly from the JD.
+4. Use `ats_match.subscores.ats_parseability` near the measured structural score ({parse_score}/100), and clamp all scores strictly between 0 and 100.
+5. Keep `top_priorities[*].impact` strictly one of "high", "medium", or "low".
 
 CANDIDATE & TARGET:
 Candidate Name Hint: {resolved_name}
@@ -223,29 +280,30 @@ Target Company: {company_display}
 Target Role Hint: {target_role.strip() or (intel.ats.jobs[0].title if intel.ats.jobs else 'Infer clearest target role from JD/Resume')}
 
 RETRIEVED COMPANY HIRING INTELLIGENCE:
-{company_context_block}
+{company_context_block[:4500]}
 
 TARGET JOB DESCRIPTION / BENCHMARK CONTEXT:
 {effective_jd_block}
 
 CANDIDATE RESUME TEXT:
-{resume_text.strip()[:9000]}
+{resume_text.strip()[:7000]}
 
 {linkedin_block}
 
-Return crisp, actionable, zero-fluff JSON adhering strictly to the schema:
+Return crisp, actionable JSON adhering strictly to the schema:
 - `top_priorities`: 3 highest-leverage concrete actions before applying.
-- `bullet_rewrites`: 4-6 impactful rewrites of weak or generic bullets from the resume tailored to this JD + company stack.
-- `interview_prep`: 4-6 realistic targeted questions probing exact gaps + 3-5 sharp questions for the candidate to ask {company_display}."""
+- `bullet_rewrites`: 4-5 impactful rewrites of weak or generic bullets from the resume tailored to this JD + company stack.
+- `interview_prep`: 4 targeted questions probing exact gaps + 3-4 sharp questions for the candidate to ask {company_display}."""
 
+    schema_cls = _GeminiDraftWithLinkedInSchema if has_linkedin_input else _GeminiDraftNoLinkedInSchema
     raw_draft, synth_model = await run_structured_interaction(
         client=client,
         prompt=synthesis_prompt,
-        schema_model=_GeminiJobSeekerDraftSchema,
+        schema_model=schema_cls,
         preferred_model=preferred_model,
-        timeout_seconds=22.0,
+        timeout_seconds=35.0,
     )
-    draft = _GeminiJobSeekerDraftSchema.model_validate(raw_draft)
+    draft = schema_cls.model_validate(raw_draft)
 
     # Merge deterministic parseability checks without duplicates
     merged_warnings = list(parse_warnings)
@@ -256,17 +314,20 @@ Return crisp, actionable, zero-fluff JSON adhering strictly to the schema:
             seen_warn.add(cleaned_w.lower())
             merged_warnings.append(cleaned_w)
 
+    def _clamp(val: int) -> int:
+        return max(0, min(100, int(val)))
+
     # Blend LLM parseability estimate gently with deterministic hygiene score
-    final_parse_score = round(parse_score * 0.65 + draft.ats_match.subscores.ats_parseability * 0.35)
+    final_parse_score = round(parse_score * 0.65 + _clamp(draft.ats_match.subscores.ats_parseability) * 0.35)
     subscores = AtsSubscores(
-        jd_keyword_alignment=draft.ats_match.subscores.jd_keyword_alignment,
-        company_hiring_fit=draft.ats_match.subscores.company_hiring_fit,
-        impact_quantification=draft.ats_match.subscores.impact_quantification,
+        jd_keyword_alignment=_clamp(draft.ats_match.subscores.jd_keyword_alignment),
+        company_hiring_fit=_clamp(draft.ats_match.subscores.company_hiring_fit),
+        impact_quantification=_clamp(draft.ats_match.subscores.impact_quantification),
         ats_parseability=max(20, min(100, final_parse_score)),
     )
 
     ats_match = AtsKeywordGap(
-        overall_match_score=draft.ats_match.overall_match_score,
+        overall_match_score=_clamp(draft.ats_match.overall_match_score),
         subscores=subscores,
         matched_must_haves=draft.ats_match.matched_must_haves[:18],
         missing_must_haves=draft.ats_match.missing_must_haves[:15],
@@ -275,8 +336,44 @@ Return crisp, actionable, zero-fluff JSON adhering strictly to the schema:
         parseability_warnings=merged_warnings[:8],
     )
 
+    normalized_priorities: list[PriorityAction] = []
+    for item in draft.top_priorities[:5]:
+        raw_impact = item.impact.strip().lower()
+        impact_val = raw_impact if raw_impact in ("high", "medium", "low") else "high"
+        normalized_priorities.append(
+            PriorityAction(
+                title=item.title,
+                impact=impact_val,  # type: ignore[arg-type]
+                action=item.action,
+                evidence_gap=item.evidence_gap,
+            )
+        )
+
+    normalized_bullets: list[BulletRewrite] = [
+        BulletRewrite(
+            section=b.section or "Experience",
+            original_bullet=b.original_bullet,
+            rewritten_bullet=b.rewritten_bullet,
+            why_it_helps=b.why_it_helps,
+            needs_metric_input=b.needs_metric_input,
+            metric_prompt=b.metric_prompt.strip() or None,
+        )
+        for b in draft.bullet_rewrites[:8]
+    ]
+
+    normalized_prep = InterviewPrepPack(
+        targeted_questions=[
+            PrepQuestion(
+                question=q.question,
+                why_they_ask_this=q.why_they_ask_this,
+                suggested_story_angle=q.suggested_story_angle,
+            )
+            for q in draft.interview_prep.targeted_questions[:8]
+        ],
+        questions_to_ask_interviewer=draft.interview_prep.questions_to_ask_interviewer[:6],
+    )
+
     # Enforce deterministic verified company metrics + citations on CompanyHiringPulse
-    # Strip content_text from embedded job cards inside final report payload to keep response lean
     compact_roles = [
         job.model_copy(update={"content_text": ""})
         for job in intel.ats.jobs[:8]
@@ -297,7 +394,16 @@ Return crisp, actionable, zero-fluff JSON adhering strictly to the schema:
         data_limitations_note=intel.data_limitations_note,
     )
 
-    linkedin_audit = draft.linkedin_audit if has_linkedin_input else None
+    linkedin_audit: LinkedInAudit | None = None
+    if has_linkedin_input and isinstance(draft, _GeminiDraftWithLinkedInSchema):
+        li = draft.linkedin_audit
+        linkedin_audit = LinkedInAudit(
+            headline_feedback=li.headline_feedback,
+            suggested_headlines=li.suggested_headlines[:5],
+            about_feedback=li.about_feedback,
+            consistency_alerts=li.consistency_alerts[:6],
+            discoverability_keywords_to_add=li.discoverability_keywords_to_add[:10],
+        )
 
     models_label = synth_model
     if intel.search_model_used and intel.search_model_used != synth_model:
@@ -312,10 +418,10 @@ Return crisp, actionable, zero-fluff JSON adhering strictly to the schema:
         engine_label=f"Gemini Live Grounding ({models_label})",
         jd_source_mode=jd_source_mode,
         has_linkedin_input=has_linkedin_input,
-        top_priorities=draft.top_priorities[:5],
+        top_priorities=normalized_priorities,
         ats_match=ats_match,
         company_hiring_pulse=company_pulse,
-        bullet_rewrites=draft.bullet_rewrites[:8],
+        bullet_rewrites=normalized_bullets,
         linkedin_audit=linkedin_audit,
-        interview_prep=draft.interview_prep,
+        interview_prep=normalized_prep,
     )

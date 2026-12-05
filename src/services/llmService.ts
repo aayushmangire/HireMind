@@ -3,7 +3,7 @@ import { loadWorkspaceSettings } from './settingsStorage';
 
 export const DEFAULT_BACKEND_URL =
   (import.meta.env.VITE_BACKEND_URL as string | undefined)?.trim() ||
-  'https://hiremind-api.onrender.com';
+  'https://hiremind-api-470q.onrender.com';
 
 /**
  * Calls the HireMind FastAPI backend `/evaluate` endpoint.
@@ -32,7 +32,7 @@ export async function evaluateWithBackendApi(
 
   const base = backendUrl.replace(/\/+$/, '');
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 75000);
+  const timeoutId = setTimeout(() => controller.abort(), 110000);
 
   try {
     const response = await fetch(`${base}/evaluate`, {
