@@ -301,7 +301,7 @@ Return crisp, actionable JSON adhering strictly to the schema:
         prompt=synthesis_prompt,
         schema_model=schema_cls,
         preferred_model=preferred_model,
-        timeout_seconds=35.0,
+        timeout_seconds=22.0,
     )
     draft = schema_cls.model_validate(raw_draft)
 

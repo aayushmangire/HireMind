@@ -30,6 +30,7 @@ type ReportTab = 'ats' | 'company' | 'rewrites' | 'linkedin' | 'prep';
 interface JobSeekerReportViewProps {
   result: JobSeekerAnalysisResult;
   onBackToStudio: () => void;
+  onRetryLive?: () => void;
   onPracticeRecruiterPanel?: () => void;
 }
 
@@ -74,6 +75,7 @@ function ScoreBar({ label, value }: { label: string; value: number }) {
 export default function JobSeekerReportView({
   result,
   onBackToStudio,
+  onRetryLive,
   onPracticeRecruiterPanel,
 }: JobSeekerReportViewProps) {
   const [activeTab, setActiveTab] = useState<ReportTab>('ats');
@@ -120,11 +122,31 @@ export default function JobSeekerReportView({
     <div className="space-y-6">
       {/* Offline Notice Banner */}
       {result.isOfflineFallback && (
-        <div className="p-3.5 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2.5">
-          <AlertTriangle className="w-4 h-4 flex-shrink-0 mt-0.5 text-amber-600" />
-          <div>
-            <strong>Offline Lexical Fallback Active:</strong> The live HireMind backend was unreachable, so this report reflects local resume-vs-JD keyword matching without live Greenhouse/Lever/Ashby or Google Search company intelligence.
+        <div className="p-3.5 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle className="w-4 h-4 flex-shrink-0 mt-0.5 text-amber-600" />
+            <div className="space-y-0.5">
+              <div>
+                <strong>Offline Lexical Fallback Active:</strong> This report was computed locally from your resume &amp; JD words because the live backend call did not finish in time (no live ATS or Gemini AI insights).
+              </div>
+              {company_hiring_pulse.data_limitations_note && (
+                <div className="text-[11px] text-amber-800/90">
+                  Reason: {company_hiring_pulse.data_limitations_note}
+                </div>
+              )}
+            </div>
           </div>
+
+          {onRetryLive && (
+            <button
+              type="button"
+              onClick={onRetryLive}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-amber-900 text-white hover:bg-amber-800 text-[11px] font-semibold whitespace-nowrap cursor-pointer no-print self-start sm:self-center"
+            >
+              <Sparkles className="w-3 h-3" />
+              <span>Retry Live AI</span>
+            </button>
+          )}
         </div>
       )}
 

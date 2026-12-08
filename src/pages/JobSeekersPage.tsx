@@ -236,6 +236,14 @@ export default function JobSeekersPage({
         <JobSeekerReportView
           result={activeReport}
           onBackToStudio={() => setViewMode('studio')}
+          onRetryLive={
+            resumeFile || resumeText.trim()
+              ? () => {
+                  setViewMode('studio');
+                  void handleRunAnalysis();
+                }
+              : undefined
+          }
           onPracticeRecruiterPanel={onNavigateEvaluate}
         />
       ) : (

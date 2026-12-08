@@ -100,7 +100,7 @@ async def gather_company_intelligence(
             client=client,
             prompt=_build_search_prompt(clean_company, target_role, careers_or_ats_url, jd_text),
             preferred_model=preferred_model,
-            timeout_seconds=16.0,
+            timeout_seconds=11.0,
         )
         if client is not None
         else asyncio.sleep(0, result=None)

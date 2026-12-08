@@ -14,7 +14,7 @@ from ..config import settings
 
 logger = logging.getLogger(__name__)
 
-FALLBACK_MODELS = ["gemini-4-hydrogen", "gemini-3.5-flash-lite", "gemini-4-carbon"]
+FALLBACK_MODELS = ["gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-4-carbon"]
 _MODEL_COOLDOWN_UNTIL: dict[str, float] = {}
 
 
@@ -43,10 +43,10 @@ def build_gemini_client(api_key: str) -> genai.Client:
 
 def _candidate_models(preferred_model: str | None = None) -> list[str]:
     """Return ordered active models respecting temporary 429/503 cooldowns."""
-    pref = (preferred_model or settings.llm_model or "gemini-4-hydrogen").strip()
+    pref = (preferred_model or "gemini-3.5-flash-lite").strip()
     now = time.monotonic()
     candidates: list[str] = []
-    for model_name in [pref, *FALLBACK_MODELS]:
+    for model_name in [pref, *FALLBACK_MODELS, settings.llm_model]:
         if model_name and model_name not in candidates and _MODEL_COOLDOWN_UNTIL.get(model_name, 0.0) <= now:
             candidates.append(model_name)
     if not candidates:
@@ -151,12 +151,12 @@ async def run_grounded_search_interaction(
     client: genai.Client,
     prompt: str,
     preferred_model: str | None = None,
-    timeout_seconds: float = 16.0,
+    timeout_seconds: float = 11.0,
 ) -> GroundedSearchResponse:
     """Run a Google Search grounded interaction and extract text + URL citations."""
     last_error: Exception | None = None
 
-    for model_name in _candidate_models(preferred_model):
+    for model_name in _candidate_models(preferred_model)[:2]:
         try:
             interaction = await asyncio.wait_for(
                 client.aio.interactions.create(

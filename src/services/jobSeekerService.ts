@@ -105,7 +105,7 @@ export async function runJobSeekerAnalysis(
   }
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 90000);
+  const timeoutId = setTimeout(() => controller.abort(), 150000);
 
   try {
     const response = await fetch(`${base}/job-seekers/analyze`, {
@@ -138,7 +138,11 @@ export async function runJobSeekerAnalysis(
     };
   } catch (err) {
     // Re-throw explicit 4xx validation issues rather than masking them behind fallback
-    const message = err instanceof Error ? err.message : String(err);
+    const rawMsg = err instanceof Error ? err.message : String(err);
+    const isAbort = err instanceof Error && err.name === 'AbortError';
+    const message = isAbort
+      ? 'Request timed out after 150s (Render cold start or model congestion)'
+      : rawMsg;
     const isClientValidationError =
       /Invalid request|Please provide|Unsupported file type|file too large|GEMINI_API_KEY is not configured/i.test(
         message
