@@ -19,7 +19,7 @@ import {
 } from '../types/jobSeeker';
 import { extractCandidateNameFromResume } from '../utils/fileParser';
 import { JobSeekerSamplePreset } from '../data/testSamples';
-import { ArrowLeft, Compass, Sparkles } from 'lucide-react';
+import { ArrowLeft, Compass, FileText } from 'lucide-react';
 
 interface JobSeekersPageProps {
   onBackHome: () => void;
@@ -225,7 +225,7 @@ export default function JobSeekersPage({
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
-              <Sparkles className="w-3 h-3" />
+              <FileText className="w-3 h-3" />
               <span>Active Report</span>
             </button>
           </div>

@@ -14,7 +14,6 @@ import {
   AlertTriangle,
   FileText,
   RotateCcw,
-  Sparkles,
   ChevronRight,
   UserCheck,
   HelpCircle,
@@ -1087,7 +1086,7 @@ export default function EvaluationDashboard({
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-accent-foreground" />
+                    <HelpCircle className="w-4 h-4 text-accent-foreground" />
                     Recommended Next-Round Interview Questions
                   </h4>
                   <p className="text-xs text-muted-foreground mt-0.5">

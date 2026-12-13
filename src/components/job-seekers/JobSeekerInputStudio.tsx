@@ -8,6 +8,7 @@ import {
 } from '../../types/jobSeeker';
 import {
   AlertCircle,
+  ArrowRight,
   ArrowUpRight,
   Briefcase,
   Building2,
@@ -23,7 +24,6 @@ import {
   Loader2,
   Radar,
   RotateCcw,
-  Sparkles,
   Trash2,
   Upload,
   X,
@@ -702,8 +702,8 @@ export default function JobSeekerInputStudio({
             </>
           ) : (
             <>
-              <Sparkles className="w-4 h-4" />
               <span>Analyze Resume &amp; Company Fit</span>
+              <ArrowRight className="w-4 h-4" />
             </>
           )}
         </button>

@@ -19,7 +19,7 @@ import {
   Linkedin,
   Printer,
   Radar,
-  Sparkles,
+  RotateCcw,
   Target,
   TrendingUp,
   Wrench,
@@ -143,7 +143,7 @@ export default function JobSeekerReportView({
               onClick={onRetryLive}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-amber-900 text-white hover:bg-amber-800 text-[11px] font-semibold whitespace-nowrap cursor-pointer no-print self-start sm:self-center"
             >
-              <Sparkles className="w-3 h-3" />
+              <RotateCcw className="w-3 h-3" />
               <span>Retry Live AI</span>
             </button>
           )}
@@ -753,7 +753,7 @@ export default function JobSeekerReportView({
                 onClick={onBackToStudio}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-primary text-primary-foreground text-xs font-semibold hover:brightness-95 cursor-pointer"
               >
-                <Sparkles className="w-3.5 h-3.5" />
+                <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Add LinkedIn PDF &amp; Re-Analyze</span>
               </button>
             </div>
