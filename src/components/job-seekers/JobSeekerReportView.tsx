@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { LinkedInLogo } from '@/components/ui/linkedin-logo';
 import { JobSeekerAnalysisResult } from '../../types/jobSeeker';
 import {
   downloadJobSeekerJson,
@@ -16,7 +17,6 @@ import {
   ExternalLink,
   FileCode2,
   HelpCircle,
-  Linkedin,
   Printer,
   Radar,
   RotateCcw,
@@ -659,7 +659,7 @@ export default function JobSeekerReportView({
           {linkedin_audit ? (
             <div className="space-y-5">
               <div className="flex items-center gap-2.5">
-                <Linkedin className="w-5 h-5 text-blue-700" />
+                <LinkedInLogo className="w-5 h-5 rounded-xs flex-shrink-0" />
                 <h3 className="text-base font-semibold text-foreground">
                   LinkedIn Profile Optimization &amp; Resume Sync
                 </h3>
@@ -741,7 +741,7 @@ export default function JobSeekerReportView({
             </div>
           ) : (
             <div className="text-center py-8 max-w-md mx-auto space-y-3">
-              <Linkedin className="w-8 h-8 text-muted-foreground mx-auto" />
+              <LinkedInLogo className="w-9 h-9 rounded-sm mx-auto" />
               <h3 className="text-sm font-semibold text-foreground">
                 No LinkedIn Profile Provided Yet
               </h3>

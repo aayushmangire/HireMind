@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { LinkedInLogo } from '@/components/ui/linkedin-logo';
 import { extractTextFromFile } from '../../utils/fileParser';
 import { JOB_SEEKER_TEST_SAMPLES, JobSeekerSamplePreset } from '../../data/testSamples';
 import {
@@ -20,7 +21,6 @@ import {
   FlaskConical,
   Globe,
   History,
-  Linkedin,
   Loader2,
   Radar,
   RotateCcw,
@@ -541,9 +541,7 @@ export default function JobSeekerInputStudio({
           className="w-full px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-muted/40 transition-colors cursor-pointer text-left"
         >
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-md bg-muted text-foreground flex items-center justify-center">
-              <Linkedin className="w-4 h-4" />
-            </div>
+            <LinkedInLogo className="w-8 h-8 rounded-md flex-shrink-0" />
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-sm font-semibold text-foreground">
